@@ -82,6 +82,7 @@ Scope {
             { id: "style/font",   title: "Шрифт",          subtitle: "Шрифт интерфейса и терминала" },
             { id: "style/bar",    title: "Бар",            subtitle: "Редактирование и все настройки бара" },
             { id: "style/shape",  title: "Форма",          subtitle: "Скругление панели, меню и уведомлений" },
+            { id: "style/animations", title: "Анимации столов", subtitle: "Переключение рабочих столов" },
             { id: "style/wallpaper", title: "Обои",         subtitle: "Картинка рабочего стола и палитра" }
         ],
         "system": [
@@ -352,6 +353,7 @@ Scope {
                                        : root.activeTab === "style/font" ? fontTab
                                        : root.activeTab === "style/shape" ? shapeTab
                                        : root.activeTab === "style/wallpaper" ? wallpaperTab
+                                       : root.activeTab === "style/animations" ? animationsTab
                                        : colorsTab
                     }
                 }
@@ -475,6 +477,11 @@ Scope {
             Component {
                 id: shapeTab
                 ShapeTab {}
+            }
+
+            Component {
+                id: animationsTab
+                AnimationsTab {}
             }
 
             Component {
