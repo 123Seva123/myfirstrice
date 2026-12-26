@@ -28,10 +28,7 @@ esac
 # matugen пишет цветовую схему в эту папку, но сам её не создаёт
 mkdir -p "$CONFIG_HOME/qt6ct/colors"
 
-# То же для темы cava. Конфиг cava создаём, только если его ещё нет
-CAVA_CONF="$CONFIG_HOME/cava/config"
 mkdir -p "$CONFIG_HOME/cava/themes"
-[[ -f $CAVA_CONF ]] || printf "[color]\ntheme = 'matugen'\n" > "$CAVA_CONF"
 
 if [[ $mode == wallpaper ]]; then
     WALLPAPER="$(cat "$WALLPAPER_FILE" 2>/dev/null)"
@@ -77,6 +74,12 @@ ini_set "$QT6CT_CONF" Appearance color_scheme_path "$CONFIG_HOME/qt6ct/colors/ma
 ini_set "$QT6CT_CONF" Appearance custom_palette true
 grep -q '^style=' "$QT6CT_CONF" || ini_set "$QT6CT_CONF" Appearance style Fusion
 
+# --- cava в терминале: подключаем тему matugen ---
+# Ставит только ключ theme в [color], остальные настройки cava не трогает
+ini_set "$CONFIG_HOME/cava/config" color theme "'matugen'"
+# Открытые cava перечитывают цвета
+pkill -USR2 -x cava 2>/dev/null
+
 # --- GTK и браузеры ---
 if command -v gsettings >/dev/null 2>&1; then
     if [[ $mode == light ]]; then
@@ -90,9 +93,6 @@ if command -v gsettings >/dev/null 2>&1; then
     # Adwaita-dark есть в gnome-themes-extra; если его нет, GTK3-приложения останутся светлыми
     timeout 3 gsettings set org.gnome.desktop.interface gtk-theme "$theme" 2>/dev/null
 fi
-
-# Открытые cava перечитывают цвета
-pkill -USR2 -x cava 2>/dev/null
 
 hyprctl reload
 echo "Тема применена: $mode"
