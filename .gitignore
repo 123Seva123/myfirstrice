@@ -16,3 +16,5 @@ hypr/workspace-preset
 kitty/opacity.conf
 hypr/opacity-active
 hypr/opacity-inactive
+hypr/blur-size
+hypr/blur-passes

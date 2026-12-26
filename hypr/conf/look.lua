@@ -4,15 +4,17 @@ if not ok then
     c = { primary = "rgba(b4c5ffee)", tertiary = "rgba(e2bbdbee)", inactive = "rgba(45464faa)" }
 end
 
--- Прозрачность окон из панели (scripts/set-opacity.sh); пока файла нет, окна непрозрачные
-local function opacity(role)
+-- Прозрачность окон и размытие из панели (scripts/set-opacity.sh); пока файлов нет, действуют значения по умолчанию
+local function saved(name, default)
     local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
-    local file = io.open(config .. "/hypr/opacity-" .. role, "r")
-    if not file then return 1.0 end
+    local file = io.open(config .. "/hypr/" .. name, "r")
+    if not file then return default end
     local v = tonumber(file:read("*l"))
     file:close()
-    return v or 1.0
+    return v or default
 end
+
+local blur_size = saved("blur-size", 3)
 
 -----------------------
 ---- LOOK AND FEEL ----
@@ -45,8 +47,8 @@ hl.config({
         rounding       = 0,
 
         -- Change transparency of focused and unfocused windows
-        active_opacity   = opacity("active"),
-        inactive_opacity = opacity("inactive"),
+        active_opacity   = saved("opacity-active", 1.0),
+        inactive_opacity = saved("opacity-inactive", 1.0),
 
         shadow = {
             enabled      = true,
@@ -56,9 +58,9 @@ hl.config({
         },
 
         blur = {
-            enabled   = true,
-            size      = 3,
-            passes    = 1,
+            enabled   = blur_size > 0,
+            size      = math.max(1, math.floor(blur_size)),
+            passes    = math.floor(saved("blur-passes", 1)),
             vibrancy  = 0.1696,
         },
     },

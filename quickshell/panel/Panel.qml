@@ -79,7 +79,7 @@ Scope {
         ].filter(i => i.id !== "control/bluetooth" || SysState.hasBluetooth),
         "style": [
             { id: "style/colors", title: "Цветовая схема", subtitle: "Тема и цвет бара" },
-            { id: "style/opacity", title: "Прозрачность",  subtitle: "Терминал и окна" },
+            { id: "style/opacity", title: "Прозрачность",  subtitle: "Терминал, окна и размытие" },
             { id: "style/font",   title: "Шрифт",          subtitle: "Шрифт интерфейса и терминала" },
             { id: "style/bar",    title: "Бар",            subtitle: "Редактирование и все настройки бара" },
             { id: "style/shape",  title: "Форма",          subtitle: "Скругление панели, меню и уведомлений" },

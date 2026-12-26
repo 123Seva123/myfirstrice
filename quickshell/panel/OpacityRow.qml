@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import ".."
 
-// Одна настройка прозрачности: ползунок и поле для ввода процентов (30–100).
+// Одна настройка: ползунок и поле для ввода числа. По умолчанию проценты прозрачности (30–100).
 // Значение читается из файла, который пишет scripts/set-opacity.sh.
 ColumnLayout {
     id: row
@@ -14,13 +14,19 @@ ColumnLayout {
     property string role: ""
     property string path: ""
     property int fallback: 100
+    property int from: 30
+    property int to: 100
+    property int step: 5
+    property string unit: "%"
+    // Во сколько раз число в панели больше записанного в файле (проценты: в файле доли)
+    property real scale100: 100
 
     readonly property string config: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
     property int value: fallback
     // Значение, которое ждёт записи, пока скрипт занят; -1 — нет
     property int pending: -1
 
-    function clampValue(v) { return Math.max(30, Math.min(100, Math.round(v))) }
+    function clampValue(v) { return Math.max(row.from, Math.min(row.to, Math.round(v))) }
 
     function apply() {
         if (writer.running) { row.pending = row.value; return }
@@ -43,7 +49,7 @@ ColumnLayout {
         printErrors: false
         onLoaded: {
             const m = text().match(/[0-9.]+/)
-            if (m) row.value = row.clampValue(Number(m[0]) * 100)
+            if (m) row.value = row.clampValue(Number(m[0]) * row.scale100)
         }
     }
 
@@ -88,7 +94,8 @@ ColumnLayout {
             }
         }
         Text {
-            text: "%"
+            text: row.unit
+            visible: row.unit !== ""
             color: Colors.text
             font.family: Settings.uiFontFamily
             font.pixelSize: 13
@@ -101,7 +108,7 @@ ColumnLayout {
         Layout.preferredHeight: 22
         activeFocusOnTab: true
         readonly property real knob: 16
-        readonly property real level: (row.value - 30) / 70
+        readonly property real level: (row.value - row.from) / (row.to - row.from)
 
         function set(v) {
             row.value = row.clampValue(v)
@@ -109,8 +116,8 @@ ColumnLayout {
         }
 
         Keys.onPressed: event => {
-            if (event.key === Qt.Key_Right || event.key === Qt.Key_Up) slider.set(row.value + 5)
-            else if (event.key === Qt.Key_Left || event.key === Qt.Key_Down) slider.set(row.value - 5)
+            if (event.key === Qt.Key_Right || event.key === Qt.Key_Up) slider.set(row.value + row.step)
+            else if (event.key === Qt.Key_Left || event.key === Qt.Key_Down) slider.set(row.value - row.step)
             else return
             event.accepted = true
         }
@@ -147,7 +154,7 @@ ColumnLayout {
 
             // Пока тянем, меняется только число; применяется, когда кнопку отпустили
             function setFrom(mx) {
-                row.value = row.clampValue(30 + 70 * (mx - slider.knob / 2) / (slider.width - slider.knob))
+                row.value = row.clampValue(row.from + (row.to - row.from) * (mx - slider.knob / 2) / (slider.width - slider.knob))
             }
             onPressed: mouse => setFrom(mouse.x)
             onPositionChanged: mouse => { if (pressed) setFrom(mouse.x) }
