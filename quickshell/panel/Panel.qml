@@ -231,7 +231,10 @@ Scope {
 
             function focusNext(forward) {
                 const next = dim.nextItemInFocusChain(forward)
-                if (next && next !== dim) next.forceActiveFocus()
+                if (next && next !== dim) {
+                    next.forceActiveFocus()
+                    pageScroll.reveal(next)
+                }
             }
 
             Rectangle {
@@ -340,9 +343,35 @@ Scope {
                         }
                     }
 
-                    Loader {
+                    // Прокрутка: страницы, что не помещаются по высоте, листаются колесом или перетаскиванием.
+                    // Страницы со своим списком просто занимают всю высоту
+                    Flickable {
+                        id: pageScroll
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        clip: true
+                        contentWidth: width
+                        contentHeight: pageLoader.height
+                        boundsBehavior: Flickable.StopAtBounds
+                        interactive: contentHeight > height
+
+                        // Прокручивает так, чтобы элемент (выбранный с клавиатуры) был виден
+                        function reveal(target) {
+                            const top = target.mapToItem(contentItem, 0, 0).y
+                            if (top < contentY) contentY = top
+                            else if (top + target.height > contentY + height)
+                                contentY = top + target.height - height
+                        }
+
+                        Connections {
+                            target: root
+                            function onActiveTabChanged() { pageScroll.contentY = 0 }
+                        }
+
+                        Loader {
+                        id: pageLoader
+                        width: pageScroll.width
+                        height: Math.max(pageScroll.height, item ? item.implicitHeight : 0)
                         sourceComponent: root.isMenu(root.activeTab) ? menuPage
                                        : root.activeTab === "defaults" ? defaultsTab
                                        : root.activeTab === "apps" ? appsTab
@@ -359,6 +388,7 @@ Scope {
                                        : root.activeTab === "style/opacity" ? opacityTab
                                        : root.activeTab === "style/rules" ? opaqueTab
                                        : colorsTab
+                        }
                     }
                 }
             }
@@ -376,6 +406,7 @@ Scope {
                             required property var modelData
                             required property int index
                             readonly property bool selected: root.menuIndex === index
+                            onSelectedChanged: if (selected) pageScroll.reveal(item)
 
                             Layout.fillWidth: true
                             Layout.preferredHeight: 56
