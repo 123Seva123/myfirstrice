@@ -11,3 +11,8 @@ qt6ct/colors/matugen.conf
 
 # Выбранный пресет анимации столов (пишет панель)
 hypr/workspace-preset
+
+# Прозрачность (пишет панель)
+kitty/opacity.conf
+hypr/opacity-active
+hypr/opacity-inactive

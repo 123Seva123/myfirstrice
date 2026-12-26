@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Применяет тему: считает палитру matugen и переключает тёмную/светлую тему у приложений.
-# Использование: apply-theme.sh [wallpaper|dark|light]
+# Использование: apply-theme.sh [wallpaper|dark|light|custom [#rrggbb]]
+#   custom — тёмная палитра из выбранного цвета (хранится в ~/.cache/theme-color);
 #   wallpaper — палитра из текущих обоев (тёмная);
 #   dark  — чёрный фон, белый текст и акценты, без цвета (монохромная схема matugen);
 #   light — белый фон, чёрный текст и акценты, без цвета.
@@ -14,6 +15,7 @@
 
 MODE_FILE="$HOME/.cache/theme-mode"
 WALLPAPER_FILE="$HOME/.cache/current-wallpaper"
+COLOR_FILE="$HOME/.cache/theme-color"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # Исходный цвет для фиксированных тем dark и light. Схема монохромная, поэтому цвет на результат не влияет
@@ -21,7 +23,7 @@ FIXED_SOURCE="#808080"
 
 mode="${1:-$(cat "$MODE_FILE" 2>/dev/null)}"
 case $mode in
-    wallpaper|dark|light) ;;
+    wallpaper|dark|light|custom) ;;
     *) mode=wallpaper ;;
 esac
 
@@ -38,6 +40,15 @@ if [[ $mode == wallpaper ]]; then
         exit 1
     fi
     matugen image "$WALLPAPER" --mode dark --prefer saturation || exit 1
+elif [[ $mode == custom ]]; then
+    color="${2:-$(cat "$COLOR_FILE" 2>/dev/null)}"
+    color="${color:-#7aa2f7}"
+    if [[ ! $color =~ ^#[0-9a-fA-F]{6}$ ]]; then
+        echo "Цвет нужен в виде #rrggbb: $color" >&2
+        exit 1
+    fi
+    matugen color hex "$color" --mode dark || exit 1
+    echo "$color" > "$COLOR_FILE"
 else
     matugen color hex "$FIXED_SOURCE" --mode "$mode" --type scheme-monochrome || exit 1
 fi

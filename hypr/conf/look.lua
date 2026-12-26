@@ -4,6 +4,16 @@ if not ok then
     c = { primary = "rgba(b4c5ffee)", tertiary = "rgba(e2bbdbee)", inactive = "rgba(45464faa)" }
 end
 
+-- Прозрачность окон из панели (scripts/set-opacity.sh); пока файла нет, окна непрозрачные
+local function opacity(role)
+    local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+    local file = io.open(config .. "/hypr/opacity-" .. role, "r")
+    if not file then return 1.0 end
+    local v = tonumber(file:read("*l"))
+    file:close()
+    return v or 1.0
+end
+
 -----------------------
 ---- LOOK AND FEEL ----
 -----------------------
@@ -35,8 +45,8 @@ hl.config({
         rounding       = 0,
 
         -- Change transparency of focused and unfocused windows
-        active_opacity   = 1.0,
-        inactive_opacity = 1.0,
+        active_opacity   = opacity("active"),
+        inactive_opacity = opacity("inactive"),
 
         shadow = {
             enabled      = true,

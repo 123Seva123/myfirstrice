@@ -1,0 +1,157 @@
+import Quickshell
+import Quickshell.Io
+import QtQuick
+import QtQuick.Layouts
+import ".."
+
+// Одна настройка прозрачности: ползунок и поле для ввода процентов (30–100).
+// Значение читается из файла, который пишет scripts/set-opacity.sh.
+ColumnLayout {
+    id: row
+    spacing: 4
+
+    property string title: ""
+    property string role: ""
+    property string path: ""
+    property int fallback: 100
+
+    readonly property string config: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
+    property int value: fallback
+    // Значение, которое ждёт записи, пока скрипт занят; -1 — нет
+    property int pending: -1
+
+    function clampValue(v) { return Math.max(30, Math.min(100, Math.round(v))) }
+
+    function apply() {
+        if (writer.running) { row.pending = row.value; return }
+        writer.command = ["bash", row.config + "/quickshell/scripts/set-opacity.sh", row.role, String(row.value)]
+        writer.running = true
+    }
+
+    Process {
+        id: writer
+        onExited: {
+            if (row.pending < 0) return
+            row.pending = -1
+            row.apply()
+        }
+    }
+
+    FileView {
+        path: row.config + "/" + row.path
+        // До первого изменения файла нет, это не ошибка
+        printErrors: false
+        onLoaded: {
+            const m = text().match(/[0-9.]+/)
+            if (m) row.value = row.clampValue(Number(m[0]) * 100)
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+
+        Text {
+            Layout.fillWidth: true
+            text: row.title
+            color: Colors.text
+            font.family: Settings.uiFontFamily
+            font.pixelSize: 13
+        }
+        Rectangle {
+            Layout.preferredWidth: 48
+            Layout.preferredHeight: 28
+            radius: Settings.r(8)
+            color: Settings.fill
+            border.width: input.activeFocus ? 2 : 0
+            border.color: Colors.primary
+
+            TextInput {
+                id: input
+                anchors.fill: parent
+                horizontalAlignment: TextInput.AlignHCenter
+                verticalAlignment: TextInput.AlignVCenter
+                activeFocusOnTab: true
+                selectByMouse: true
+                color: Colors.text
+                font.family: Settings.uiFontFamily
+                font.pixelSize: 13
+                validator: IntValidator { bottom: 0; top: 100 }
+                onEditingFinished: {
+                    if (text !== "" && Number(text) !== row.value) {
+                        row.value = row.clampValue(Number(text))
+                        row.apply()
+                    }
+                    text = Qt.binding(() => String(row.value))
+                }
+                Component.onCompleted: text = Qt.binding(() => String(row.value))
+            }
+        }
+        Text {
+            text: "%"
+            color: Colors.text
+            font.family: Settings.uiFontFamily
+            font.pixelSize: 13
+        }
+    }
+
+    Item {
+        id: slider
+        Layout.fillWidth: true
+        Layout.preferredHeight: 22
+        activeFocusOnTab: true
+        readonly property real knob: 16
+        readonly property real level: (row.value - 30) / 70
+
+        function set(v) {
+            row.value = row.clampValue(v)
+            row.apply()
+        }
+
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Right || event.key === Qt.Key_Up) slider.set(row.value + 5)
+            else if (event.key === Qt.Key_Left || event.key === Qt.Key_Down) slider.set(row.value - 5)
+            else return
+            event.accepted = true
+        }
+
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: 6
+            radius: Settings.r(3)
+            color: Colors.surfaceContainerHighest
+            border.width: slider.activeFocus ? 2 : 0
+            border.color: Colors.primary
+
+            Rectangle {
+                width: slider.level * (slider.width - slider.knob) + slider.knob / 2
+                height: parent.height
+                radius: Settings.r(3)
+                color: Colors.primary
+            }
+        }
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            x: slider.level * (slider.width - slider.knob)
+            width: slider.knob
+            height: slider.knob
+            radius: Settings.r(slider.knob / 2)
+            color: Colors.primary
+        }
+        KeyboardMouseArea {
+            anchors.fill: parent
+            keyboardEnabled: false
+            preventStealing: true
+            cursorShape: Qt.PointingHandCursor
+
+            // Пока тянем, меняется только число; применяется, когда кнопку отпустили
+            function setFrom(mx) {
+                row.value = row.clampValue(30 + 70 * (mx - slider.knob / 2) / (slider.width - slider.knob))
+            }
+            onPressed: mouse => setFrom(mouse.x)
+            onPositionChanged: mouse => { if (pressed) setFrom(mouse.x) }
+            onReleased: row.apply()
+        }
+    }
+}
