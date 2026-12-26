@@ -32,7 +32,7 @@ Rectangle {
     height: Settings.vertical ? row.implicitHeight + 4 : Settings.barHeight - 8
     width: Settings.vertical ? Settings.barThickness - 6 : row.implicitWidth + 4
     radius: Settings.barRounded ? Math.min(width, height) / 2 : 0
-    color: Qt.alpha(Settings.barText, 0.10)
+    color: Qt.alpha(Colors.text, 0.10)
 
     Grid {
         id: row

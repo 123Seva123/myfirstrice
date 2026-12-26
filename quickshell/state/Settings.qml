@@ -100,22 +100,6 @@ Singleton {
     // Заливка кнопок, плиток и строк вместо обводки: оттенок от цвета текста,
     // поэтому в тёмной теме светлее фона карточки, в светлой темнее
     // Тёмный текст на светлом фоне даёт слабый контраст, поэтому в светлой теме заливка сильнее
-    // Цвета элементов бара. Фон бара выбирается отдельно (barColor), поэтому цвет темы на нём может не читаться
-    // (например, белый на светло-сером в монохроме): тогда берётся тёмный или светлый, что контрастнее
-    function luminance(c) {
-        const lin = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
-        return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
-    }
-    function contrast(a, b) {
-        const x = luminance(a), y = luminance(b)
-        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
-    }
-    readonly property color barBg: Colors[barColor] ?? Colors.primaryContainer
-    readonly property color barText: contrast(Colors.text, barBg) >= 4.5 ? Colors.text
-        : luminance(barBg) > 0.18 ? "#111111" : "#f2f2f2"
-    readonly property color barAccent: contrast(Colors.primary, barBg) >= 2 ? Colors.primary : barText
-    readonly property color barAccentText: contrast(Colors.textOnPrimary, barAccent) >= 3 ? Colors.textOnPrimary : barBg
-
     readonly property bool lightTheme: Colors.surface.hslLightness > 0.5
     readonly property color fill: Qt.tint(Colors.surfaceContainer, Qt.alpha(Colors.text, lightTheme ? 0.16 : 0.10))
     // Выбранная строка или пункт под курсором: нейтральная, сильнее наведения, без акцентного цвета

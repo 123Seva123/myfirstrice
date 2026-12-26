@@ -26,7 +26,7 @@ Flickable {
             Layout.fillWidth: true
             Layout.preferredHeight: 56
             radius: Settings.r(16)
-            color: Settings.barBg
+            color: Settings.fill
             border.width: 0
 
             BarStat {

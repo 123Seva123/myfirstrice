@@ -22,7 +22,6 @@ Item {
         y: gauge.vertical ? 2 : (gauge.height - height) / 2
         size: gauge.ringSize
         percent: gauge.percent
-        baseColor: Settings.barText
     }
 
     Column {
@@ -36,7 +35,7 @@ Item {
             text: gauge.label
             width: gauge.vertical ? parent.width : implicitWidth
             horizontalAlignment: Text.AlignHCenter
-            color: Settings.barText
+            color: Colors.text
             opacity: 0.7
             font.family: Settings.uiFontFamily
             font.pixelSize: Math.round(Settings.barHeight * 0.32)
@@ -49,7 +48,7 @@ Item {
             fontSizeMode: gauge.vertical ? Text.HorizontalFit : Text.FixedSize
             minimumPixelSize: 6
             text: gauge.detail
-            color: gauge.hot ? Colors.error : Settings.barText
+            color: gauge.hot ? Colors.error : Colors.text
             font.family: Settings.uiFontFamily
             font.pixelSize: Math.round(Settings.barHeight * 0.36)
             font.bold: true

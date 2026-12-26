@@ -10,11 +10,8 @@ Canvas {
     property int size: 26
     property real lineWidth: Math.max(3, Math.round(size * 0.14))
     property real numberScale: 0.38   // размер числа относительно кольца
-    // Цвет дуги и числа: в баре он подбирается под фон бара
-    property color baseColor: Colors.text
-    onBaseColorChanged: requestPaint()
     // Выше 85% дуга краснеет
-    readonly property color fillColor: percent >= 85 ? Colors.error : baseColor
+    readonly property color fillColor: percent >= 85 ? Colors.error : Colors.text
 
     width: size
     height: size
@@ -38,7 +35,7 @@ Canvas {
         ctx.lineWidth = lineWidth
         ctx.lineCap = "round"
 
-        ctx.strokeStyle = Qt.alpha(baseColor, 0.2)
+        ctx.strokeStyle = Qt.alpha(Colors.text, 0.2)
         ctx.beginPath()
         ctx.arc(c, c, r, start, start + span, false)
         ctx.stroke()
@@ -55,7 +52,7 @@ Canvas {
     Text {
         anchors.centerIn: parent
         text: Math.round(ring.percent)
-        color: ring.baseColor
+        color: Colors.text
         font.family: Settings.uiFontFamily
         font.pixelSize: Math.round(ring.size * ring.numberScale)
         font.bold: true

@@ -26,7 +26,7 @@ Rectangle {
     height: vertical ? row.implicitHeight + 20 : Settings.barHeight - 8
     width: vertical ? Settings.barThickness - 8 : row.implicitWidth + 20
     radius: Settings.barRounded ? Math.min(width, height) / 2 : 0
-    color: Qt.alpha(Settings.barText, 0.10)
+    color: Qt.alpha(Colors.text, 0.10)
 
     // Есть ли cava в системе
     Process {
@@ -76,7 +76,7 @@ Rectangle {
                     width: pill.vertical ? cell.length : parent.width
                     height: pill.vertical ? parent.height : cell.length
                     radius: Settings.barRounded ? pill.barWidth / 2 : 0
-                    color: Settings.barAccent
+                    color: Colors.primary
                     opacity: 0.45 + 0.55 * cell.level
                 }
             }

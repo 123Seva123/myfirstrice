@@ -30,7 +30,7 @@ Rectangle {
     height: vertical ? row.implicitWidth + 20 : Settings.barHeight - 8
     width: vertical ? Settings.barHeight - 4 : row.implicitWidth + 20
     radius: Settings.barRounded ? Math.min(width, height) / 2 : 0
-    color: mouse.containsMouse ? Qt.alpha(Settings.barText, 0.18) : Qt.alpha(Settings.barText, 0.10)
+    color: mouse.containsMouse ? Qt.alpha(Colors.text, 0.18) : Qt.alpha(Colors.text, 0.10)
 
     Row {
         id: row
@@ -43,7 +43,7 @@ Rectangle {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: ""
-            color: Settings.barText
+            color: Colors.text
             opacity: pill.playing ? 1 : 0.45
             font.family: "Symbols Nerd Font"
             font.pixelSize: Math.round(Settings.barHeight * 0.45)
@@ -55,7 +55,7 @@ Rectangle {
             width: Math.min(implicitWidth, pill.maxTextWidth)
             text: pill.label
             elide: Text.ElideRight
-            color: Settings.barText
+            color: Colors.text
             opacity: pill.playing ? 1 : 0.6
             font.family: Settings.uiFontFamily
             font.pixelSize: Math.round(Settings.barHeight * 0.45)

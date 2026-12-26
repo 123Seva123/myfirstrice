@@ -351,7 +351,7 @@ Item {
         z: 12
         width: root.vertical ? root.width - 2 : 3
         height: root.vertical ? 3 : root.height - 2
-        color: Settings.barText
+        color: Colors.text
     }
 
     readonly property var indNames: ({
@@ -392,9 +392,9 @@ Item {
             width: root.vertical ? root.width - 4 : share - 4
             height: root.vertical ? share - 4 : root.height - 4
             radius: Settings.barRounded ? Math.min(width, height) / 2 : 0
-            color: Qt.alpha(Settings.barAccent, current ? 0.28 : 0.06)
+            color: Qt.alpha(Colors.primary, current ? 0.28 : 0.06)
             border.width: 1
-            border.color: Qt.alpha(Settings.barText, current ? 0.7 : 0.25)
+            border.color: Qt.alpha(Colors.text, current ? 0.7 : 0.25)
         }
     }
 
@@ -411,7 +411,7 @@ Item {
         radius: Settings.barRounded ? Math.min(width, height) / 2 : 0
         color: "transparent"
         border.width: 2
-        border.color: Settings.barText
+        border.color: Colors.text
         Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
         Behavior on y { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
     }
@@ -428,9 +428,9 @@ Item {
         width: root.vertical ? root.width - 2 : len
         height: root.vertical ? len : root.height - 2
         radius: Settings.barRounded ? Math.min(width, height) / 2 : 0
-        color: Qt.alpha(Settings.barAccent, ready ? 0.3 : 0)
+        color: Qt.alpha(Colors.primary, ready ? 0.3 : 0)
         border.width: ready ? 2 : 1
-        border.color: ready ? Settings.barText : Qt.alpha(Settings.barText, 0.5)
+        border.color: ready ? Colors.text : Qt.alpha(Colors.text, 0.5)
     }
 
     // ---- Перетаскивание ----
@@ -647,14 +647,14 @@ Item {
             width: Settings.barHeight - 8
             height: width
             radius: Settings.barRounded ? width / 2 : 0
-            color: buttonMouse.containsMouse ? Qt.alpha(Settings.barText, 0.18) : "transparent"
+            color: buttonMouse.containsMouse ? Qt.alpha(Colors.text, 0.18) : "transparent"
 
             // Значок — глиф Nerd Font (U+F303), тот же, что в терминале.
             // Нужен установленный шрифт Symbols Nerd Font; без него Qt ищет глиф в других шрифтах
             Text {
                 anchors.centerIn: parent
                 text: ""
-                color: Settings.barText
+                color: Colors.text
                 font.family: "Symbols Nerd Font"
                 font.pixelSize: Math.round(Settings.barHeight * 0.55)
             }
@@ -699,12 +699,12 @@ Item {
             radius: Settings.barRounded ? Math.min(width, height) / 2 : 0
             color: clockMouse.containsMouse
                    || (root.clockMenu !== null && root.clockMenu.shown && root.clockMenu.monitor === root.screenName)
-                   ? Qt.alpha(Settings.barText, 0.18) : "transparent"
+                   ? Qt.alpha(Colors.text, 0.18) : "transparent"
 
             Text {
                 id: clockText
                 anchors.centerIn: parent
-                color: Settings.barText
+                color: Colors.text
                 font.family: Settings.uiFontFamily
                 font.pixelSize: Math.round(Settings.barHeight * 0.5)
                 horizontalAlignment: Text.AlignHCenter
@@ -867,13 +867,13 @@ Item {
             width: layoutText.implicitWidth + 16
             height: Settings.barHeight - 8
             radius: Settings.barRounded ? height / 2 : 0
-            color: layoutMouse.containsMouse ? Qt.alpha(Settings.barText, 0.18) : "transparent"
+            color: layoutMouse.containsMouse ? Qt.alpha(Colors.text, 0.18) : "transparent"
 
             Text {
                 id: layoutText
                 anchors.centerIn: parent
                 text: KeyboardState.code
-                color: Settings.barText
+                color: Colors.text
                 font.family: Settings.uiFontFamily
                 font.pixelSize: Math.round(Settings.barHeight * 0.45)
                 font.bold: true
@@ -901,13 +901,13 @@ Item {
             width: Settings.barHeight - 8
             height: width
             radius: Settings.barRounded ? width / 2 : 0
-            color: powerMouse.containsMouse ? Qt.alpha(Settings.barText, 0.18) : "transparent"
+            color: powerMouse.containsMouse ? Qt.alpha(Colors.text, 0.18) : "transparent"
 
             // Глиф Nerd Font «sign-out» (U+F08B)
             Text {
                 anchors.centerIn: parent
                 text: "\uf08b"
-                color: Settings.barText
+                color: Colors.text
                 font.family: "Symbols Nerd Font"
                 font.pixelSize: Math.round(Settings.barHeight * 0.5)
             }
