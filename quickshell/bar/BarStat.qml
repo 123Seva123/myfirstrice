@@ -80,14 +80,14 @@ Item {
                 radius: 2
                 color: "transparent"
                 border.width: 1.5
-                border.color: Colors.text
+                border.color: Settings.barText
             }
             Row {
                 anchors.centerIn: parent
                 spacing: 2
                 Repeater {
                     model: 3
-                    Rectangle { width: 2; height: 4; color: Colors.text }
+                    Rectangle { width: 2; height: 4; color: Settings.barText }
                 }
             }
         }
@@ -96,7 +96,7 @@ Item {
         Text {
             visible: stat.kind === "cpu" && stat.label === "icon"
             text: ""
-            color: Colors.text
+            color: Settings.barText
             font.family: "Symbols Nerd Font"
             font.pixelSize: stat.fontSize
         }
@@ -105,7 +105,7 @@ Item {
         Text {
             visible: stat.label === "text"
             text: stat.kind
-            color: Colors.text
+            color: Settings.barText
             opacity: 0.7
             font.family: Settings.uiFontFamily
             font.pixelSize: stat.fontSize
@@ -123,7 +123,7 @@ Item {
             fontSizeMode: stat.vertical ? Text.HorizontalFit : Text.FixedSize
             minimumPixelSize: 6
             text: stat.valueText
-            color: Colors.text
+            color: Settings.barText
             font.family: Settings.uiFontFamily
             font.pixelSize: stat.fontSize
         }
@@ -136,7 +136,7 @@ Item {
             fontSizeMode: stat.vertical ? Text.HorizontalFit : Text.FixedSize
             minimumPixelSize: 6
             text: SysStats.cpuTempText
-            color: SysStats.cpuTemp >= 85 ? Colors.error : Colors.text
+            color: SysStats.cpuTemp >= 85 ? Colors.error : Settings.barText
             opacity: SysStats.cpuTemp >= 85 ? 1 : 0.75
             font.family: Settings.uiFontFamily
             font.pixelSize: stat.fontSize

@@ -13,7 +13,7 @@ Grid {
     property int segHeight: Math.round(Settings.barHeight * 0.42)
 
     readonly property int filled: Math.round(Math.max(0, Math.min(100, percent)) / 100 * segments)
-    readonly property color fillColor: percent >= 85 ? Colors.error : Colors.text
+    readonly property color fillColor: percent >= 85 ? Colors.error : Settings.barText
 
     columns: Settings.vertical ? 1 : 100
     spacing: 2
@@ -27,7 +27,7 @@ Grid {
             height: Settings.vertical ? seg.segWidth : seg.segHeight
             radius: 1
             color: (Settings.vertical ? index >= seg.segments - seg.filled : index < seg.filled)
-                   ? seg.fillColor : Qt.alpha(Colors.text, 0.2)
+                   ? seg.fillColor : Qt.alpha(Settings.barText, 0.2)
         }
     }
 }

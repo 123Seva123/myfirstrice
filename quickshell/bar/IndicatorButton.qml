@@ -19,8 +19,8 @@ Rectangle {
     height: Settings.vertical ? Math.max(side, content.implicitHeight + 6) : side
     width: Settings.vertical ? Settings.barThickness - 10 : Math.max(side, content.implicitWidth + 12)
     radius: Settings.barRounded ? Math.min(width, height) / 2 : 0
-    color: active ? Qt.alpha(Colors.text, 0.24)
-         : area.containsMouse ? Qt.alpha(Colors.text, 0.16)
+    color: active ? Qt.alpha(Settings.barText, 0.24)
+         : area.containsMouse ? Qt.alpha(Settings.barText, 0.16)
          : "transparent"
 
     Grid {
@@ -42,7 +42,7 @@ Rectangle {
         Text {
             visible: btn.glyph !== ""
             text: btn.glyph
-            color: Colors.text
+            color: Settings.barText
             font.family: "Symbols Nerd Font"
             font.pixelSize: Math.round(Settings.barHeight * 0.45)
         }
@@ -53,7 +53,7 @@ Rectangle {
             fontSizeMode: Settings.vertical ? Text.HorizontalFit : Text.FixedSize
             minimumPixelSize: 6
             text: btn.label
-            color: Colors.text
+            color: Settings.barText
             font.family: Settings.uiFontFamily
             font.pixelSize: Math.round(Settings.barHeight * 0.4)
         }
