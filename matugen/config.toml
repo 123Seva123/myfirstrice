@@ -8,6 +8,10 @@ output_path = "~/.config/quickshell/Colors.qml"
 input_path  = "~/.config/matugen/templates/kitty.conf"
 output_path = "~/.config/kitty/theme.conf"
 
+[templates.cava]
+input_path  = "~/.config/matugen/templates/cava-theme"
+output_path = "~/.config/cava/themes/matugen"
+
 [templates.hyprland]
 input_path  = "~/.config/matugen/templates/colors.lua"
 output_path = "~/.config/hypr/colors.lua"

@@ -76,7 +76,7 @@ Rectangle {
                     width: pill.vertical ? cell.length : parent.width
                     height: pill.vertical ? parent.height : cell.length
                     radius: Settings.barRounded ? pill.barWidth / 2 : 0
-                    color: Colors.text
+                    color: Colors.primary
                     opacity: 0.45 + 0.55 * cell.level
                 }
             }
