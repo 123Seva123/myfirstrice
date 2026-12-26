@@ -53,6 +53,8 @@ if [[ $mode == wallpaper ]]; then
         exit 1
     fi
     matugen image "$WALLPAPER" --mode dark --prefer saturation --type "$scheme_type" || exit 1
+    # Кружки в панели берутся из палитры обоев и не меняются, пока выбран свой цвет
+    cp "$HOME/.cache/matugen-swatches" "$HOME/.cache/wallpaper-swatches" 2>/dev/null
 elif [[ $mode == custom ]]; then
     color="${2:-$(cat "$COLOR_FILE" 2>/dev/null)}"
     color="${color:-#7aa2f7}"

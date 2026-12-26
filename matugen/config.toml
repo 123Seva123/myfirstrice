@@ -12,6 +12,10 @@ output_path = "~/.config/kitty/theme.conf"
 input_path  = "~/.config/matugen/templates/cava-theme"
 output_path = "~/.config/cava/themes/matugen"
 
+[templates.swatches]
+input_path  = "~/.config/matugen/templates/swatches"
+output_path = "~/.cache/matugen-swatches"
+
 [templates.hyprland]
 input_path  = "~/.config/matugen/templates/colors.lua"
 output_path = "~/.config/hypr/colors.lua"
