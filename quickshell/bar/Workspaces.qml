@@ -57,8 +57,8 @@ Grid {
             width: Settings.barHeight - 8
             height: width
             radius: Settings.barRounded ? 6 : 0
-            color: active ? Colors.primary
-                 : occupied ? Qt.alpha(Colors.text, 0.14)
+            color: active ? Settings.barAccent
+                 : occupied ? Qt.alpha(Settings.barText, 0.14)
                  : Qt.rgba(0, 0, 0, 0.18)
 
             Behavior on color { ColorAnimation { duration: 120 } }
@@ -66,7 +66,7 @@ Grid {
             Text {
                 anchors.centerIn: parent
                 text: ws.modelData
-                color: ws.active ? Colors.textOnPrimary : Colors.text
+                color: ws.active ? Settings.barAccentText : Settings.barText
                 opacity: ws.active || ws.occupied ? 1 : 0.4
                 font.family: Settings.uiFontFamily
                 font.pixelSize: Math.round(Settings.barHeight * 0.45)
