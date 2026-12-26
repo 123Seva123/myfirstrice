@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # Применяет тему: считает палитру matugen и переключает тёмную/светлую тему у приложений.
-# Использование: apply-theme.sh [wallpaper|dark|light|custom [#rrggbb]]
-#                apply-theme.sh scheme scheme-ИМЯ — тип палитры matugen для «Из обоев» и своего цвета
-#   custom — тёмная палитра из выбранного цвета (хранится в ~/.cache/theme-color);
+# Использование: apply-theme.sh [wallpaper|dark|light]
 #   wallpaper — палитра из текущих обоев (тёмная);
 #   dark  — чёрный фон, белый текст и акценты, без цвета (монохромная схема matugen);
 #   light — белый фон, чёрный текст и акценты, без цвета.
@@ -16,27 +14,14 @@
 
 MODE_FILE="$HOME/.cache/theme-mode"
 WALLPAPER_FILE="$HOME/.cache/current-wallpaper"
-COLOR_FILE="$HOME/.cache/theme-color"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # Исходный цвет для фиксированных тем dark и light. Схема монохромная, поэтому цвет на результат не влияет
 FIXED_SOURCE="#808080"
 
-SCHEME_FILE="$HOME/.cache/theme-scheme"
-scheme_type="$(cat "$SCHEME_FILE" 2>/dev/null)"
-if [[ $1 == scheme ]]; then
-    scheme_type="$2"
-    set --
-fi
-case $scheme_type in
-    scheme-tonal-spot|scheme-content|scheme-expressive|scheme-fidelity) ;;
-    scheme-fruit-salad|scheme-neutral|scheme-rainbow|scheme-monochrome) ;;
-    *) scheme_type=scheme-tonal-spot ;;
-esac
-
 mode="${1:-$(cat "$MODE_FILE" 2>/dev/null)}"
 case $mode in
-    wallpaper|dark|light|custom) ;;
+    wallpaper|dark|light) ;;
     *) mode=wallpaper ;;
 esac
 
@@ -52,24 +37,12 @@ if [[ $mode == wallpaper ]]; then
         echo "Нет обоев для палитры: $WALLPAPER" >&2
         exit 1
     fi
-    matugen image "$WALLPAPER" --mode dark --prefer saturation --type "$scheme_type" || exit 1
-    # Кружки в панели берутся из палитры обоев и не меняются, пока выбран свой цвет
-    cp "$HOME/.cache/matugen-swatches" "$HOME/.cache/wallpaper-swatches" 2>/dev/null
-elif [[ $mode == custom ]]; then
-    color="${2:-$(cat "$COLOR_FILE" 2>/dev/null)}"
-    color="${color:-#7aa2f7}"
-    if [[ ! $color =~ ^#[0-9a-fA-F]{6}$ ]]; then
-        echo "Цвет нужен в виде #rrggbb: $color" >&2
-        exit 1
-    fi
-    matugen color hex "$color" --mode dark --type "$scheme_type" || exit 1
-    echo "$color" > "$COLOR_FILE"
+    matugen image "$WALLPAPER" --mode dark --prefer saturation || exit 1
 else
     matugen color hex "$FIXED_SOURCE" --mode "$mode" --type scheme-monochrome || exit 1
 fi
 # Режим запоминаем только после успешной генерации палитры
 echo "$mode" > "$MODE_FILE"
-echo "$scheme_type" > "$SCHEME_FILE"
 
 # --- Qt: qt6ct должен брать цветовую схему matugen ---
 # Меняет только свои ключи в [Appearance], остальные настройки qt6ct (шрифты и т.д.) не трогает.

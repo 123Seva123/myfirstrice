@@ -78,7 +78,7 @@ Scope {
             { id: "control/notifications", title: "Уведомления", subtitle: "История и «не беспокоить»" }
         ].filter(i => i.id !== "control/bluetooth" || SysState.hasBluetooth),
         "style": [
-            { id: "style/colors", title: "Цветовая схема", subtitle: "Тема и палитра" },
+            { id: "style/colors", title: "Цветовая схема", subtitle: "Цвет бара" },
             { id: "style/opacity", title: "Прозрачность",  subtitle: "Терминал, окна и размытие" },
             { id: "style/rules",  title: "Исключения",     subtitle: "Приложения без прозрачности и размытия" },
             { id: "style/font",   title: "Шрифт",          subtitle: "Шрифт интерфейса и терминала" },
@@ -542,6 +542,33 @@ Scope {
                     spacing: 16
 
                     ThemeModeRow { Layout.fillWidth: true }
+
+                    Text { text: "Цвет бара"; color: Colors.text; font.family: Settings.uiFontFamily }
+                    GridLayout {
+                        columns: 6
+                        columnSpacing: 8
+                        rowSpacing: 8
+
+                        Repeater {
+                            model: ["primary", "primaryContainer", "secondary", "secondaryContainer",
+                                    "tertiary", "tertiaryContainer", "surface", "surfaceVariant",
+                                    "surfaceContainer", "surfaceContainerHigh", "surfaceContainerHighest",
+                                    "error", "errorContainer"]
+
+                            Rectangle {
+                                required property string modelData
+                                width: 36; height: 36; radius: Settings.r(18)
+                                color: Colors[modelData]
+                                border.width: Settings.barColor === modelData ? 3 : 1
+                                border.color: Settings.barColor === modelData ? Colors.text : Qt.darker(color, 1.3)
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: Settings.barColor = parent.modelData
+                                }
+                            }
+                        }
+                    }
 
                     Item { Layout.fillHeight: true }
                 }
