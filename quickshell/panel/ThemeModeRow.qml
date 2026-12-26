@@ -53,21 +53,6 @@ ColumnLayout {
         applier.running = true
     }
 
-    // Цвета палитры обоев; пока их нет, готовый набор
-    property var swatches: ["#7aa2f7", "#2ac3a2", "#9ece6a", "#e0af68", "#f7768e", "#bb9af7"]
-
-    FileView {
-        id: swatchFile
-        path: row.home + "/.cache/wallpaper-swatches"
-        printErrors: false
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: {
-            const list = text().split("\n").filter(s => /^#[0-9a-fA-F]{6}$/.test(s))
-            if (list.length > 0) row.swatches = Array.from(new Set(list))
-        }
-    }
-
     function applyColor(hex) {
         if (applier.running || !/^#[0-9a-fA-F]{6}$/.test(hex)) return
         applier.command = ["bash", row.home + "/.config/matugen/apply-theme.sh", "custom", hex]
@@ -77,7 +62,7 @@ ColumnLayout {
     Process {
         id: applier
         property string target: ""
-        onExited: { colorFile.reload(); schemeFile.reload(); swatchFile.reload() }
+        onExited: { colorFile.reload(); schemeFile.reload() }
         // apply-theme.sh переписывает Colors.qml; Quickshell следит за файлами конфига и сам перезагружается.
         // Явный Quickshell.reload(false) убран на пробу: если палитра не обновится, вернуть
     }
@@ -125,28 +110,28 @@ ColumnLayout {
     }
 
     Text {
-        text: "Цвет всей темы"
+        text: "Свой цвет темы"
         color: Colors.text
         font.family: Settings.uiFontFamily
         font.pixelSize: 13
     }
 
-    Flow {
+    RowLayout {
         Layout.fillWidth: true
         spacing: 8
 
         Repeater {
-            model: row.swatches
+            model: ["#7aa2f7", "#2ac3a2", "#9ece6a", "#e0af68", "#f7768e", "#bb9af7"]
 
             Rectangle {
                 id: swatch
                 required property string modelData
-                width: 36
-                height: 36
-                radius: Settings.r(18)
+                Layout.preferredWidth: 28
+                Layout.preferredHeight: 28
+                radius: Settings.r(14)
                 color: modelData
-                border.width: row.mode === "custom" && row.customColor === modelData ? 3 : 1
-                border.color: row.mode === "custom" && row.customColor === modelData ? Colors.text : Qt.darker(color, 1.3)
+                border.width: row.mode === "custom" && row.customColor === modelData ? 3 : 0
+                border.color: Colors.text
 
                 KeyboardMouseArea {
                     anchors.fill: parent
@@ -155,10 +140,6 @@ ColumnLayout {
                 }
             }
         }
-    }
-
-    RowLayout {
-        Layout.fillWidth: true
 
         // Любой другой цвет: ввести #rrggbb и нажать Enter
         Rectangle {
