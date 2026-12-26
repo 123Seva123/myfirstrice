@@ -36,6 +36,23 @@ ColumnLayout {
         onFileChanged: reload()
     }
 
+    // Тип палитры matugen
+    readonly property string scheme: schemeFile.text().trim() || "scheme-tonal-spot"
+
+    FileView {
+        id: schemeFile
+        path: row.home + "/.cache/theme-scheme"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
+    function applyScheme(name) {
+        if (applier.running || row.scheme === name) return
+        applier.command = ["bash", row.home + "/.config/matugen/apply-theme.sh", "scheme", name]
+        applier.running = true
+    }
+
     function applyColor(hex) {
         if (applier.running || !/^#[0-9a-fA-F]{6}$/.test(hex)) return
         applier.command = ["bash", row.home + "/.config/matugen/apply-theme.sh", "custom", hex]
@@ -45,7 +62,7 @@ ColumnLayout {
     Process {
         id: applier
         property string target: ""
-        onExited: colorFile.reload()
+        onExited: { colorFile.reload(); schemeFile.reload() }
         // apply-theme.sh переписывает Colors.qml; Quickshell следит за файлами конфига и сам перезагружается.
         // Явный Quickshell.reload(false) убран на пробу: если палитра не обновится, вернуть
     }
@@ -158,5 +175,45 @@ ColumnLayout {
         opacity: 0.7
         font.family: Settings.uiFontFamily
         font.pixelSize: 13
+    }
+
+    Text {
+        text: "Палитра"
+        visible: schemes.visible
+        color: Colors.text
+        font.family: Settings.uiFontFamily
+        font.pixelSize: 13
+    }
+
+    // У «Тёмной» и «Светлой» палитра всегда чёрно-белая, поэтому выбора там нет
+    GridLayout {
+        id: schemes
+        Layout.fillWidth: true
+        visible: row.mode === "wallpaper" || row.mode === "custom"
+        columns: 2
+        columnSpacing: 8
+        rowSpacing: 8
+
+        Repeater {
+            model: [
+                { id: "scheme-tonal-spot",  label: "Спокойная" },
+                { id: "scheme-content",     label: "Как источник" },
+                { id: "scheme-fidelity",    label: "Точная" },
+                { id: "scheme-expressive",  label: "Выразительная" },
+                { id: "scheme-fruit-salad", label: "Фруктовая" },
+                { id: "scheme-rainbow",     label: "Радуга" },
+                { id: "scheme-neutral",     label: "Приглушённая" },
+                { id: "scheme-monochrome",  label: "Монохром" }
+            ]
+
+            BarChip {
+                required property var modelData
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                label: modelData.label
+                selected: row.scheme === modelData.id
+                onClicked: row.applyScheme(modelData.id)
+            }
+        }
     }
 }
