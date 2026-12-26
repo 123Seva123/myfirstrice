@@ -15,6 +15,7 @@ ShapeTab panel/ShapeTab.qml
 AnimationsTab panel/AnimationsTab.qml
 OpacityTab panel/OpacityTab.qml
 OpacityRow panel/OpacityRow.qml
+OpaqueTab panel/OpaqueTab.qml
 ThemeModeRow panel/ThemeModeRow.qml
 WorkspacesSettingsTab panel/WorkspacesSettingsTab.qml
 Workspaces bar/Workspaces.qml

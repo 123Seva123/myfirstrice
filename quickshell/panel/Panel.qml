@@ -80,6 +80,7 @@ Scope {
         "style": [
             { id: "style/colors", title: "Цветовая схема", subtitle: "Тема и цвет бара" },
             { id: "style/opacity", title: "Прозрачность",  subtitle: "Терминал, окна и размытие" },
+            { id: "style/rules",  title: "Исключения",     subtitle: "Приложения без прозрачности и размытия" },
             { id: "style/font",   title: "Шрифт",          subtitle: "Шрифт интерфейса и терминала" },
             { id: "style/bar",    title: "Бар",            subtitle: "Редактирование и все настройки бара" },
             { id: "style/shape",  title: "Форма",          subtitle: "Скругление панели, меню и уведомлений" },
@@ -356,6 +357,7 @@ Scope {
                                        : root.activeTab === "style/wallpaper" ? wallpaperTab
                                        : root.activeTab === "style/animations" ? animationsTab
                                        : root.activeTab === "style/opacity" ? opacityTab
+                                       : root.activeTab === "style/rules" ? opaqueTab
                                        : colorsTab
                     }
                 }
@@ -484,6 +486,11 @@ Scope {
             Component {
                 id: animationsTab
                 AnimationsTab {}
+            }
+
+            Component {
+                id: opaqueTab
+                OpaqueTab {}
             }
 
             Component {

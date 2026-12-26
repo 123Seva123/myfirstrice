@@ -65,3 +65,27 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+-- Приложения без прозрачности и размытия. Список меняется в панели: Style → Исключения
+-- (scripts/set-opaque.sh); пока файла нет, действует список по умолчанию.
+local function opaque_apps()
+    local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+    local file = io.open(config .. "/hypr/opaque-apps", "r")
+    if not file then return { "discord", "vesktop" } end
+    local list = {}
+    for line in file:lines() do
+        if line ~= "" then list[#list + 1] = line end
+    end
+    file:close()
+    return list
+end
+
+for _, class in ipairs(opaque_apps()) do
+    -- Спецсимволы регулярных выражений в имени класса экранируются, регистр не важен
+    local escaped = class:gsub("[%^%$%(%)%.%[%]%*%+%?%{%}%|\\]", "\\%0")
+    hl.window_rule({
+        match   = { class = "(?i)^(" .. escaped .. ")$" },
+        opacity = "1.0 override 1.0 override",
+        no_blur = true,
+    })
+end
