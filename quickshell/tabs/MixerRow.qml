@@ -94,10 +94,10 @@ ColumnLayout {
         activeFocusOnTab: true
 
         Keys.onPressed: event => {
-            if (event.key === Qt.Key_Right || event.key === Qt.Key_Up) {
+            if (event.key === Qt.Key_Right) {
                 row.step(0.05)
                 event.accepted = true
-            } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Down) {
+            } else if (event.key === Qt.Key_Left) {
                 row.step(-0.05)
                 event.accepted = true
             } else if (event.key === Qt.Key_Home) {
@@ -151,7 +151,6 @@ ColumnLayout {
 
             onPressed: mouse => setFrom(mouse.x)
             onPositionChanged: mouse => { if (pressed) setFrom(mouse.x) }
-            onWheel: wheel => row.step(wheel.angleDelta.y > 0 ? 0.05 : -0.05)
         }
     }
 }

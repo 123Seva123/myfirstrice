@@ -229,6 +229,13 @@ Scope {
                                 root.current = 0
                             }
                             Keys.onEscapePressed: root.shown = false
+                            Keys.onPressed: event => {
+                                const step = event.key === Qt.Key_PageDown ? 8 : event.key === Qt.Key_PageUp ? -8 : 0
+                                if (step === 0) return
+                                root.current = Math.max(0, Math.min(root.filtered.length - 1, root.current + step))
+                                list.positionViewAtIndex(root.current, ListView.Contain)
+                                event.accepted = true
+                            }
                             Keys.onDownPressed: {
                                 if (root.current < root.filtered.length - 1) root.current++
                                 list.positionViewAtIndex(root.current, ListView.Contain)

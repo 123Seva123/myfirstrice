@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import ".."
 
 // Блок управления громкостью: заголовок с процентами, слайдер и кнопка выключения.
-// Слайдер: клик и перетаскивание, колесо меняет на 5%.
+// Слайдер: клик и перетаскивание, стрелки влево/вправо меняют на 5%.
 ColumnLayout {
     id: ctl
     property string title: ""
@@ -43,10 +43,10 @@ ColumnLayout {
         activeFocusOnTab: true
 
         Keys.onPressed: event => {
-            if (event.key === Qt.Key_Right || event.key === Qt.Key_Up) {
+            if (event.key === Qt.Key_Right) {
                 ctl.step(0.05)
                 event.accepted = true
-            } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Down) {
+            } else if (event.key === Qt.Key_Left) {
                 ctl.step(-0.05)
                 event.accepted = true
             } else if (event.key === Qt.Key_Home) {
@@ -100,7 +100,6 @@ ColumnLayout {
 
             onPressed: mouse => setFrom(mouse.x)
             onPositionChanged: mouse => { if (pressed) setFrom(mouse.x) }
-            onWheel: wheel => ctl.step(wheel.angleDelta.y > 0 ? 0.05 : -0.05)
         }
     }
 

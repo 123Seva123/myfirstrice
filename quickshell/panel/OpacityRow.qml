@@ -116,8 +116,8 @@ ColumnLayout {
         }
 
         Keys.onPressed: event => {
-            if (event.key === Qt.Key_Right || event.key === Qt.Key_Up) slider.set(row.value + row.step)
-            else if (event.key === Qt.Key_Left || event.key === Qt.Key_Down) slider.set(row.value - row.step)
+            if (event.key === Qt.Key_Right) slider.set(row.value + row.step)
+            else if (event.key === Qt.Key_Left) slider.set(row.value - row.step)
             else return
             event.accepted = true
         }
