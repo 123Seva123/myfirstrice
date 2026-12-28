@@ -48,18 +48,20 @@ ColumnLayout {
             if (!groups.has(f.key)) groups.set(f.key, { title: f.title, items: [] })
             groups.get(f.key).items.push(family)
         }
-        const out = []
-        for (const [key, g] of groups) {
+        const out = [], loose = []
+        // сначала папки по алфавиту, под ними одиночные шрифты
+        const sorted = Array.from(groups).sort((a, b) => a[1].title.localeCompare(b[1].title))
+        for (const [key, g] of sorted) {
             // ради одного шрифта папку не заводим
             if (g.items.length === 1) {
-                out.push({ folder: false, name: g.items[0], key: "" })
+                loose.push({ folder: false, name: g.items[0], key: "" })
                 continue
             }
             out.push({ folder: true, name: g.title, key: key, count: g.items.length })
             if (open[key])
                 for (const family of g.items) out.push({ folder: false, name: family, key: key })
         }
-        return out
+        return out.concat(loose)
     }
 
     // Раскрывает или сворачивает папку, выбор остаётся на её заголовке
