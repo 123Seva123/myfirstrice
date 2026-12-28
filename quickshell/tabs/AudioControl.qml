@@ -49,6 +49,9 @@ ColumnLayout {
             } else if (event.key === Qt.Key_Left) {
                 ctl.step(-0.05)
                 event.accepted = true
+            } else if (event.key === Qt.Key_M || event.key === Qt.Key_Space || event.text.toLowerCase() === "ь") {
+                if (!event.isAutoRepeat) ctl.toggleMute()
+                event.accepted = true
             } else if (event.key === Qt.Key_Home) {
                 ctl.setValue(0)
                 event.accepted = true
@@ -121,6 +124,7 @@ ColumnLayout {
         }
         KeyboardMouseArea {
             id: muteMouse
+            keyboardEnabled: false
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor

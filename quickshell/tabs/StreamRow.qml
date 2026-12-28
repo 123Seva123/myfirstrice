@@ -33,6 +33,13 @@ ColumnLayout {
         onSetValue: v => SysState.setNodeVolume(stream.node, v)
         onStep: d => SysState.setNodeVolume(stream.node, (stream.node.audio?.volume ?? 0) + d)
         onToggleMute: SysState.toggleNodeMute(stream.node)
+        // Enter переносит приложение на следующее устройство по кругу
+        onActivate: {
+            const sinks = SysState.sinks
+            if (sinks.length === 0) return
+            const i = sinks.findIndex(s => !!stream.target && s.id === stream.target.id)
+            SysState.moveStream(stream.node, sinks[(i + 1) % sinks.length])
+        }
     }
 
     // Куда играет: нажатие на устройство переносит поток на него
@@ -71,6 +78,7 @@ ColumnLayout {
                 }
                 KeyboardMouseArea {
                     id: chipMouse
+                    keyboardEnabled: false
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor

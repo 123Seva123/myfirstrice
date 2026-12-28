@@ -24,6 +24,16 @@ Flickable {
         spacing: 12
 
         Text {
+            Layout.fillWidth: true
+            text: "←→ громкость · M выключить звук · Enter выбрать устройство"
+            color: Colors.text
+            opacity: 0.5
+            font.family: Settings.uiFontFamily
+            font.pixelSize: 11
+            wrapMode: Text.WordWrap
+        }
+
+        Text {
             text: "Устройства вывода"
             color: Colors.text
             font.family: Settings.uiFontFamily
@@ -47,6 +57,7 @@ Flickable {
                 value: modelData.audio?.volume ?? 0
                 muted: modelData.audio?.muted ?? false
                 onTitleClicked: SysState.setDefaultSink(modelData)
+                onActivate: SysState.setDefaultSink(modelData)
                 onSetValue: v => SysState.setNodeVolume(modelData, v)
                 onStep: d => SysState.setNodeVolume(modelData, (modelData.audio?.volume ?? 0) + d)
                 onToggleMute: SysState.toggleNodeMute(modelData)

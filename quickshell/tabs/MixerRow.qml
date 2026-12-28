@@ -4,7 +4,8 @@ import ".."
 
 // Компактная строка микшера: название, проценты, кнопка выключения звука и слайдер.
 // Используется для устройств вывода и для приложений (StreamRow.qml).
-// Слайдер: клик и перетаскивание, колесо меняет на 5%.
+// С клавиатуры строка — одна остановка (ползунок): влево/вправо громкость,
+// M или пробел выключает звук, Enter выбирает устройство.
 ColumnLayout {
     id: row
     property string title: ""
@@ -20,6 +21,8 @@ ColumnLayout {
     signal step(real d)
     signal toggleMute()
     signal titleClicked()
+    // Enter на ползунке
+    signal activate()
 
     spacing: 4
 
@@ -39,6 +42,7 @@ ColumnLayout {
             KeyboardMouseArea {
                 anchors.fill: parent
                 enabled: row.titleClickable
+                keyboardEnabled: false
                 cursorShape: row.titleClickable ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: row.titleClicked()
             }
@@ -79,6 +83,7 @@ ColumnLayout {
             }
             KeyboardMouseArea {
                 id: muteMouse
+                keyboardEnabled: false
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
@@ -99,6 +104,12 @@ ColumnLayout {
                 event.accepted = true
             } else if (event.key === Qt.Key_Left) {
                 row.step(-0.05)
+                event.accepted = true
+            } else if (event.key === Qt.Key_M || event.key === Qt.Key_Space || event.text.toLowerCase() === "ь") {
+                if (!event.isAutoRepeat) row.toggleMute()
+                event.accepted = true
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                if (!event.isAutoRepeat) row.activate()
                 event.accepted = true
             } else if (event.key === Qt.Key_Home) {
                 row.setValue(0)
