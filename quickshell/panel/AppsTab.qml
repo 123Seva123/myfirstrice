@@ -143,6 +143,8 @@ ColumnLayout {
         spacing: 2
         model: tab.results
         currentIndex: 0
+        // где мышь была в прошлый раз (null, пока не появлялась)
+        property var pointer: null
         highlightFollowsCurrentItem: false
         boundsBehavior: Flickable.StopAtBounds
         // Прокрутка колесом мыши и полоса справа
@@ -218,8 +220,15 @@ ColumnLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                // positionChanged, а не entered: иначе прокрутка стрелками сбивает выбор
-                onPositionChanged: list.currentIndex = row.index
+                // Когда список едет под неподвижным курсором, событие тоже приходит.
+                // Выбор меняем, только если сама мышь сдвинулась относительно вкладки
+                onPositionChanged: event => {
+                    const p = mouse.mapToItem(tab, event.x, event.y)
+                    const last = list.pointer
+                    list.pointer = p
+                    if (last && (Math.abs(p.x - last.x) > 1 || Math.abs(p.y - last.y) > 1))
+                        list.currentIndex = row.index
+                }
                 onClicked: tab.launch(row.modelData)
             }
         }
