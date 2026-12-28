@@ -16,6 +16,8 @@ case $1 in
 esac 2>/dev/null |
     grep -v '^[[:space:]]*$' |
     grep -v '^\.' |
+    # значки и эмодзи вместо букв: если выбрать такой, пропадает весь текст
+    grep -viE '(^| )(Font ?Awesome|Symbols|Emoji|Icons?|Dingbats|Material (Design|Symbols))( |$)|^(OpenSymbol|Webdings|Wingdings)' |
     sort -fu |
     awk 'BEGIN { printf "[" }
          { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); printf "%s\"%s\"", (NR > 1 ? "," : ""), $0 }
