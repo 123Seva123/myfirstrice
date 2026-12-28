@@ -12,6 +12,8 @@ ScrollBar {
     background: Item {}
     contentItem: Rectangle {
         implicitWidth: 10
+        // свой contentItem сам не прячется, когда листать нечего
+        visible: bar.size < 1.0
         radius: Settings.r(5)
         color: Colors.primary
         opacity: bar.pressed ? 0.9 : bar.active || bar.hovered ? 0.7 : 0.4
