@@ -98,6 +98,27 @@ ColumnLayout {
         Layout.preferredHeight: 22
         activeFocusOnTab: true
 
+        // Прокручивает страницу так, чтобы ползунок с подписью был виден
+        onActiveFocusChanged: {
+            if (!activeFocus) return
+            let page = parent
+            while (page && page.contentY === undefined) page = page.parent
+            if (!page) return
+            const top = slider.mapToItem(page.contentItem, 0, 0).y
+            const max = Math.max(0, page.contentHeight - page.height)
+            if (top - 40 < page.contentY) page.contentY = Math.max(0, top - 40)
+            else if (top + slider.height + 48 > page.contentY + page.height)
+                page.contentY = Math.min(max, top + slider.height + 48 - page.height)
+        }
+
+        // Вверх/вниз: на соседнюю остановку от этого ползунка
+        function leave(forward) {
+            const next = slider.nextItemInFocusChain(forward)
+            if (next && next !== slider) next.forceActiveFocus()
+        }
+        Keys.onUpPressed: leave(false)
+        Keys.onDownPressed: leave(true)
+
         Keys.onPressed: event => {
             if (event.key === Qt.Key_Right) {
                 row.step(0.05)
