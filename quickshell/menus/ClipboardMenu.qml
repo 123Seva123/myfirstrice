@@ -249,6 +249,7 @@ Scope {
 
                     ListView {
                         id: list
+                        ScrollBar.vertical: ThinScrollBar {}
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -260,7 +261,7 @@ Scope {
                             id: row
                             required property var modelData
                             required property int index
-                            width: list.width
+                            width: list.width - 14
                             height: 40
                             radius: Settings.r(12)
                             color: index === root.current ? Settings.fillActive

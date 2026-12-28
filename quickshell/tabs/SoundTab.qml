@@ -14,24 +14,12 @@ Flickable {
     contentHeight: col.implicitHeight
     boundsBehavior: Flickable.StopAtBounds
 
-    ScrollBar.vertical: ScrollBar {
-        id: bar
-        policy: ScrollBar.AsNeeded
-        implicitWidth: 6
-        background: Item {}
-        contentItem: Rectangle {
-            implicitWidth: 6
-            radius: Settings.r(3)
-            color: Colors.primary
-            opacity: bar.pressed ? 0.9 : bar.active ? 0.6 : 0.3
-            Behavior on opacity { NumberAnimation { duration: 120 } }
-        }
-    }
+    ScrollBar.vertical: ThinScrollBar {}
 
     ColumnLayout {
         id: col
         // Справа остаётся место под полосу прокрутки
-        width: flick.width - 12
+        width: flick.width - 14
         spacing: 12
 
         Text {

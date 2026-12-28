@@ -146,19 +146,7 @@ ColumnLayout {
         highlightFollowsCurrentItem: false
         boundsBehavior: Flickable.StopAtBounds
         // Прокрутка колесом мыши и полоса справа
-        ScrollBar.vertical: ScrollBar {
-            id: bar
-            policy: ScrollBar.AsNeeded
-            implicitWidth: 6
-            background: Item {}
-            contentItem: Rectangle {
-                implicitWidth: 6
-                radius: Settings.r(3)
-                color: Colors.primary
-                opacity: bar.pressed ? 0.9 : bar.active ? 0.6 : 0.3
-                Behavior on opacity { NumberAnimation { duration: 120 } }
-            }
-        }
+        ScrollBar.vertical: ThinScrollBar {}
 
         delegate: Rectangle {
             id: row
@@ -168,7 +156,7 @@ ColumnLayout {
             readonly property string iconSource: modelData.icon ? Quickshell.iconPath(modelData.icon, true) : ""
 
             // справа оставляем место под полосу прокрутки
-            width: ListView.view.width - 10
+            width: ListView.view.width - 14
             height: 44
             radius: Settings.r(12)
             color: selected ? Settings.fillActive

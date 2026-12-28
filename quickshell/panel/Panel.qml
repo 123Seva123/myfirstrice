@@ -347,6 +347,7 @@ Scope {
                     // Страницы со своим списком просто занимают всю высоту
                     Flickable {
                         id: pageScroll
+                        ScrollBar.vertical: ThinScrollBar {}
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -370,7 +371,7 @@ Scope {
 
                         Loader {
                         id: pageLoader
-                        width: pageScroll.width
+                        width: pageScroll.width - (pageScroll.interactive ? 14 : 0)
                         height: Math.max(pageScroll.height, item ? item.implicitHeight : 0)
                         sourceComponent: root.isMenu(root.activeTab) ? menuPage
                                        : root.activeTab === "defaults" ? defaultsTab

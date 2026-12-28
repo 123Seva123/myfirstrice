@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
 
@@ -333,6 +334,7 @@ ColumnLayout {
     // Список «Сопряжённые»
     ListView {
         id: pairedList
+        ScrollBar.vertical: ThinScrollBar {}
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: !!tab.adapter && tab.adapter.enabled && tab.view === "paired"
@@ -344,7 +346,7 @@ ColumnLayout {
             id: pairedRow
             required property var modelData
 
-            width: pairedList.width
+            width: pairedList.width - 14
             title: tab.deviceName(modelData)
             subtitle: modelData.connected ? "Подключено" + tab.batteryText(modelData)
                                           : "Сопряжено · нажми, чтобы подключить"
@@ -367,6 +369,7 @@ ColumnLayout {
     // Список «Найти новые»
     ListView {
         id: foundList
+        ScrollBar.vertical: ThinScrollBar {}
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: !!tab.adapter && tab.adapter.enabled && tab.view === "scan"
@@ -378,7 +381,7 @@ ColumnLayout {
             id: foundRow
             required property var modelData
 
-            width: foundList.width
+            width: foundList.width - 14
             title: tab.deviceName(modelData)
             subtitle: tab.pairingAddress === modelData.address ? "Сопряжение…"
                                                                 : "Нажми, чтобы сопрячь"

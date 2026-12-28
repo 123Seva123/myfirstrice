@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
 import "DisplaysLogic.js" as Logic
@@ -442,6 +443,7 @@ Item {
 
         Flickable {
             id: flick
+            ScrollBar.vertical: ThinScrollBar {}
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -451,7 +453,7 @@ Item {
 
             ColumnLayout {
                 id: col
-                width: flick.width
+                width: flick.width - 14
                 spacing: 8
 
                 // 1. Раскладка: четыре пресета

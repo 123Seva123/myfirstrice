@@ -58,3 +58,4 @@ singleton BlobGeometry blob/BlobGeometry.qml
 BlobFrame blob/BlobFrame.qml
 BlobSide blob/BlobSide.qml
 MenuMotion menus/MenuMotion.qml
+ThinScrollBar ThinScrollBar.qml

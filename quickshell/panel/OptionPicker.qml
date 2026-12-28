@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
 
@@ -58,6 +59,7 @@ ColumnLayout {
         border.width: 0
 
         ListView {
+            ScrollBar.vertical: ThinScrollBar {}
             anchors.fill: parent
             anchors.margins: 4
             clip: true
@@ -70,7 +72,7 @@ ColumnLayout {
                 required property int index
                 readonly property bool selected: modelData === picker.current
 
-                width: ListView.view.width
+                width: ListView.view.width - 14
                 height: 30
                 radius: Settings.r(8)
                 color: selected ? Colors.primary

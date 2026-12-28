@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
 
@@ -107,6 +108,7 @@ ColumnLayout {
 
         ListView {
             id: list
+            ScrollBar.vertical: ThinScrollBar {}
             anchors.fill: parent
             visible: NotificationState.count > 0
             clip: true
@@ -116,7 +118,7 @@ ColumnLayout {
             delegate: NotificationCard {
                 required property var modelData
                 notif: modelData
-                width: list.width
+                width: list.width - 14
             }
         }
     }

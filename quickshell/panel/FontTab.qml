@@ -125,21 +125,7 @@ ColumnLayout {
         Keys.onSpacePressed: if (currentIndex >= 0) tab.apply(tab.fonts[currentIndex])
         boundsBehavior: Flickable.StopAtBounds
 
-        ScrollBar.vertical: ScrollBar {
-            id: bar
-            policy: ScrollBar.AsNeeded
-            // при сотнях шрифтов ползунок иначе превращается в точку
-            minimumSize: 0.1
-            implicitWidth: 6
-            background: Item {}
-            contentItem: Rectangle {
-                implicitWidth: 6
-                radius: Settings.r(3)
-                color: Colors.primary
-                opacity: bar.pressed ? 0.9 : bar.active ? 0.6 : 0.3
-                Behavior on opacity { NumberAnimation { duration: 120 } }
-            }
-        }
+        ScrollBar.vertical: ThinScrollBar {}
 
         delegate: Rectangle {
             id: row
@@ -147,7 +133,7 @@ ColumnLayout {
             readonly property bool selected: modelData === tab.current
 
             // справа оставляем место под полосу прокрутки
-            width: ListView.view.width - 10
+            width: ListView.view.width - 14
             height: 40
             radius: Settings.r(12)
             color: selected ? Colors.primary

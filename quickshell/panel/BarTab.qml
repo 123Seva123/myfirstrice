@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
 
@@ -7,6 +8,7 @@ import ".."
 // Всё сохраняется в Settings (settings.json), бар меняется сразу.
 Flickable {
     id: tab
+    ScrollBar.vertical: ThinScrollBar {}
     clip: true
     contentWidth: width
     contentHeight: col.implicitHeight
@@ -14,7 +16,7 @@ Flickable {
 
     ColumnLayout {
         id: col
-        width: tab.width
+        width: tab.width - 14
         spacing: 16
 
         Text {
