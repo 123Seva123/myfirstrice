@@ -27,10 +27,72 @@ ColumnLayout {
         Quickshell.execDetached([tab.scripts + "/set-font.sh", tab.role, family])
     }
 
-    // Прокручивает список к выбранному шрифту
+    // Раскрытые папки: ключ -> true
+    property var openFolders: ({})
+    // Строки списка: папки, шрифты в раскрытых папках и одиночные шрифты
+    readonly property var rows: buildRows(tab.fonts, tab.openFolders)
+
+    // В какую папку класть шрифт. Варианты одного семейства ("JetBrains Mono",
+    // "JetBrainsMono Nerd Font Propo") дают один ключ
+    function folderOf(family) {
+        for (const big of ["Noto", "IBM Plex"])
+            if (family.startsWith(big + " ")) return { key: big.toLowerCase().replace(/ /g, ""), title: big }
+        const title = family.replace(/ (Nerd Font|NF|NFM|NFP)( (Mono|Propo))?$/, "")
+        return { key: title.toLowerCase().replace(/ /g, ""), title: title }
+    }
+
+    function buildRows(fonts, open) {
+        const groups = new Map()
+        for (const family of fonts) {
+            const f = folderOf(family)
+            if (!groups.has(f.key)) groups.set(f.key, { title: f.title, items: [] })
+            groups.get(f.key).items.push(family)
+        }
+        const out = []
+        for (const [key, g] of groups) {
+            // ради одного шрифта папку не заводим
+            if (g.items.length === 1) {
+                out.push({ folder: false, name: g.items[0], key: "" })
+                continue
+            }
+            out.push({ folder: true, name: g.title, key: key, count: g.items.length })
+            if (open[key])
+                for (const family of g.items) out.push({ folder: false, name: family, key: key })
+        }
+        return out
+    }
+
+    // Раскрывает или сворачивает папку, выбор остаётся на её заголовке
+    function setOpen(key, value) {
+        const y = list.contentY
+        const open = Object.assign({}, tab.openFolders)
+        open[key] = value
+        tab.openFolders = open
+        const i = tab.rows.findIndex(r => r.folder && r.key === key)
+        list.forceLayout()
+        list.contentY = y
+        list.currentIndex = i
+        list.positionViewAtIndex(i, ListView.Contain)
+    }
+
+    // Enter или щелчок по строке
+    function activate(i) {
+        const r = tab.rows[i]
+        if (!r) return
+        if (r.folder) setOpen(r.key, !tab.openFolders[r.key])
+        else tab.apply(r.name)
+    }
+
+    // Прокручивает список к выбранному шрифту, раскрывая его папку
     function scrollToCurrent() {
-        const i = tab.fonts.indexOf(tab.current)
-        if (i >= 0) { list.currentIndex = i; list.positionViewAtIndex(i, ListView.Center) }
+        if (tab.fonts.indexOf(tab.current) < 0) return
+        const open = Object.assign({}, tab.openFolders)
+        open[folderOf(tab.current).key] = true
+        tab.openFolders = open
+        const i = tab.rows.findIndex(r => !r.folder && r.name === tab.current)
+        list.forceLayout()
+        list.currentIndex = i
+        list.positionViewAtIndex(i, ListView.Center)
     }
 
     onFontsChanged: Qt.callLater(tab.scrollToCurrent)
@@ -117,12 +179,23 @@ ColumnLayout {
         Layout.fillHeight: true
         clip: true
         spacing: 2
-        model: tab.fonts
+        model: tab.rows
         activeFocusOnTab: true
         highlightMoveDuration: 0
-        Keys.onReturnPressed: if (currentIndex >= 0) tab.apply(tab.fonts[currentIndex])
-        Keys.onEnterPressed: if (currentIndex >= 0) tab.apply(tab.fonts[currentIndex])
-        Keys.onSpacePressed: if (currentIndex >= 0) tab.apply(tab.fonts[currentIndex])
+        Keys.onReturnPressed: tab.activate(currentIndex)
+        Keys.onEnterPressed: tab.activate(currentIndex)
+        Keys.onSpacePressed: tab.activate(currentIndex)
+        // вправо раскрывает папку, влево сворачивает (и изнутри неё тоже)
+        Keys.onRightPressed: event => {
+            const r = tab.rows[currentIndex]
+            if (r && r.folder && !tab.openFolders[r.key]) tab.setOpen(r.key, true)
+            else event.accepted = false
+        }
+        Keys.onLeftPressed: event => {
+            const r = tab.rows[currentIndex]
+            if (r && r.key && tab.openFolders[r.key]) tab.setOpen(r.key, false)
+            else event.accepted = false
+        }
         boundsBehavior: Flickable.StopAtBounds
 
         ScrollBar.vertical: ThinScrollBar {}
@@ -130,8 +203,11 @@ ColumnLayout {
 
         delegate: Rectangle {
             id: row
-            required property string modelData
-            readonly property bool selected: modelData === tab.current
+            required property var modelData
+            required property int index
+            readonly property bool folder: modelData.folder
+            readonly property bool nested: !folder && modelData.key !== ""
+            readonly property bool selected: !folder && modelData.name === tab.current
 
             // справа оставляем место под полосу прокрутки
             width: ListView.view.width - 14
@@ -148,11 +224,14 @@ ColumnLayout {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.leftMargin: 12
+                anchors.leftMargin: row.nested ? 32 : 12
                 anchors.rightMargin: 12
-                text: row.modelData
+                text: !row.folder ? row.modelData.name
+                    : (tab.openFolders[row.modelData.key] ? "▾  " : "▸  ")
+                      + row.modelData.name + "  (" + row.modelData.count + ")"
                 color: row.selected ? Colors.textOnPrimary : Colors.text
-                font.family: row.modelData
+                font.family: row.folder ? Settings.uiFontFamily : row.modelData.name
+                font.bold: row.folder
                 font.pixelSize: 15
                 elide: Text.ElideRight
             }
@@ -163,7 +242,7 @@ ColumnLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: tab.apply(row.modelData)
+                onClicked: { list.currentIndex = row.index; tab.activate(row.index) }
             }
         }
 

@@ -16,8 +16,6 @@ case $1 in
 esac 2>/dev/null |
     grep -v '^[[:space:]]*$' |
     grep -v '^\.' |
-    # сотни Noto под разные письменности выглядят одинаково: оставляем основные
-    grep -vP '^Noto (?!(Sans|Serif|Sans Mono)$)' |
     sort -fu |
     awk 'BEGIN { printf "[" }
          { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); printf "%s\"%s\"", (NR > 1 ? "," : ""), $0 }
