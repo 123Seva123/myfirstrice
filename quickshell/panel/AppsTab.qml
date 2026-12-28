@@ -147,6 +147,7 @@ ColumnLayout {
         boundsBehavior: Flickable.StopAtBounds
         // Прокрутка колесом мыши и полоса справа
         ScrollBar.vertical: ThinScrollBar {}
+        acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
 
         delegate: Rectangle {
             id: row

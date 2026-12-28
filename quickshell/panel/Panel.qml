@@ -343,11 +343,12 @@ Scope {
                         }
                     }
 
-                    // Прокрутка: страницы, что не помещаются по высоте, листаются колесом или перетаскиванием.
+                    // Прокрутка: страницы, что не помещаются по высоте, листаются колесом или полосой прокрутки.
                     // Страницы со своим списком просто занимают всю высоту
                     Flickable {
                         id: pageScroll
                         ScrollBar.vertical: ThinScrollBar {}
+                        acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true

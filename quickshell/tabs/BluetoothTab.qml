@@ -335,6 +335,7 @@ ColumnLayout {
     ListView {
         id: pairedList
         ScrollBar.vertical: ThinScrollBar {}
+        acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: !!tab.adapter && tab.adapter.enabled && tab.view === "paired"
@@ -370,6 +371,7 @@ ColumnLayout {
     ListView {
         id: foundList
         ScrollBar.vertical: ThinScrollBar {}
+        acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: !!tab.adapter && tab.adapter.enabled && tab.view === "scan"

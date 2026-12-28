@@ -8,6 +8,7 @@ import ".."
 Flickable {
     id: tab
     ScrollBar.vertical: ThinScrollBar {}
+    acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
 
     clip: true
     contentWidth: width

@@ -425,6 +425,7 @@ Scope {
 
                 Flickable {
                     ScrollBar.vertical: ThinScrollBar {}
+                    acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
                     clip: true
                     contentWidth: width
                     contentHeight: mcol.implicitHeight
@@ -544,6 +545,7 @@ Scope {
 
                 Flickable {
                     ScrollBar.vertical: ThinScrollBar {}
+                    acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
                     clip: true
                     contentWidth: width
                     contentHeight: ccol.implicitHeight
@@ -599,6 +601,7 @@ Scope {
 
                 Flickable {
                     ScrollBar.vertical: ThinScrollBar {}
+                    acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
                     clip: true
                     contentWidth: width
                     contentHeight: ws.implicitHeight

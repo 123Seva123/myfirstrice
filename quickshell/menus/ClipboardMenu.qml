@@ -250,6 +250,7 @@ Scope {
                     ListView {
                         id: list
                         ScrollBar.vertical: ThinScrollBar {}
+                        acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true

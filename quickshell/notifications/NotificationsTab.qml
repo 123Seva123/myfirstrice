@@ -109,6 +109,7 @@ ColumnLayout {
         ListView {
             id: list
             ScrollBar.vertical: ThinScrollBar {}
+            acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
             anchors.fill: parent
             visible: NotificationState.count > 0
             clip: true
