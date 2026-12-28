@@ -128,6 +128,8 @@ ColumnLayout {
         ScrollBar.vertical: ScrollBar {
             id: bar
             policy: ScrollBar.AsNeeded
+            // при сотнях шрифтов ползунок иначе превращается в точку
+            minimumSize: 0.1
             implicitWidth: 6
             background: Item {}
             contentItem: Rectangle {
