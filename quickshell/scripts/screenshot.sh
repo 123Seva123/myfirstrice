@@ -7,7 +7,7 @@
 #   window — активное окно
 # Снимок сохраняется в ~/Pictures/Screenshots, копируется в буфер обмена, приходит уведомление.
 # Пакеты: grim, slurp (только для region), wl-clipboard.
-# Необязательно: wayfreeze (AUR) замораживает экран на время выбора области.
+# Необязательно: swappy (кнопка «Рисовать» в уведомлении), wayfreeze (AUR) замораживает экран на время выбора области.
 mode=${1:-region}
 
 # Только один экземпляр: пока идёт выбор области, повторный запуск (скриншот в скриншоте) игнорируется
@@ -80,4 +80,17 @@ if [ ! -s "$file" ]; then
 fi
 
 wl-copy --type image/png 9>&- < "$file"
-notify -i "$file" "Скриншот сохранён" "$(basename "$file")"
+if ! command -v swappy >/dev/null 2>&1; then
+    notify -i "$file" "Скриншот сохранён" "$(basename "$file")"
+    exit 0
+fi
+
+# notify-send с кнопкой ждёт, пока уведомление не закроют, поэтому в фоне
+# и без замка (9>&-), чтобы можно было делать следующие снимки
+(
+    action=$(notify -A "edit=Рисовать" -i "$file" "Скриншот сохранён" "$(basename "$file")")
+    if [ "$action" = edit ]; then
+        # свой рисунок swappy записывает в тот же файл при закрытии
+        swappy -f "$file" -o "$file" && wl-copy --type image/png < "$file"
+    fi
+) 9>&- >/dev/null 2>&1 &

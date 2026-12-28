@@ -29,6 +29,7 @@ wl-clipboard                # wl-copy, wl-paste
 cliphist                    # история буфера (Super+V)
 grim                        # снимок экрана
 slurp                       # выбор области для скриншота
+swappy                      # рисование на скриншотах
 libnotify                   # notify-send для скриншотов
 
 # Остальное, что использует оболочка
