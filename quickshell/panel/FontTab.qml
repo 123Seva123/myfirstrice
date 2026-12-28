@@ -30,7 +30,7 @@ ColumnLayout {
     // Прокручивает список к выбранному шрифту
     function scrollToCurrent() {
         const i = tab.fonts.indexOf(tab.current)
-        if (i >= 0) list.positionViewAtIndex(i, ListView.Center)
+        if (i >= 0) { list.currentIndex = i; list.positionViewAtIndex(i, ListView.Center) }
     }
 
     onFontsChanged: Qt.callLater(tab.scrollToCurrent)
@@ -118,6 +118,11 @@ ColumnLayout {
         clip: true
         spacing: 2
         model: tab.fonts
+        activeFocusOnTab: true
+        highlightMoveDuration: 0
+        Keys.onReturnPressed: if (currentIndex >= 0) tab.apply(tab.fonts[currentIndex])
+        Keys.onEnterPressed: if (currentIndex >= 0) tab.apply(tab.fonts[currentIndex])
+        Keys.onSpacePressed: if (currentIndex >= 0) tab.apply(tab.fonts[currentIndex])
         boundsBehavior: Flickable.StopAtBounds
 
         ScrollBar.vertical: ScrollBar {
@@ -146,6 +151,8 @@ ColumnLayout {
             color: selected ? Colors.primary
                  : mouse.containsMouse ? Settings.fillHover
                  : "transparent"
+            border.width: ListView.isCurrentItem && list.activeFocus ? 2 : 0
+            border.color: Colors.text
 
             // Название набрано самим шрифтом, чтобы сразу видеть, как он выглядит
             Text {
@@ -163,6 +170,7 @@ ColumnLayout {
 
             KeyboardMouseArea {
                 id: mouse
+                keyboardEnabled: false
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
