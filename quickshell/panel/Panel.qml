@@ -230,7 +230,7 @@ Scope {
             }
 
             function focusNext(forward) {
-                const next = dim.nextItemInFocusChain(forward)
+                const next = (dim.Window.activeFocusItem || dim).nextItemInFocusChain(forward)
                 if (next && next !== dim) {
                     next.forceActiveFocus()
                     pageScroll.reveal(next)
