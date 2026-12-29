@@ -144,6 +144,28 @@ link_configs() {
     done
 }
 
+# ---------------------------------------------------------------- личные настройки
+# Этих файлов в git нет: копируем из значений по умолчанию, существующие не трогаем
+seed_configs() {
+    say "Личные файлы настроек"
+    local pair src dst
+    for pair in \
+        hypr/conf/monitors.default.lua:hypr/conf/monitors.lua \
+        hypr/conf/programs.default.lua:hypr/conf/programs.lua \
+        kitty/font.default.conf:kitty/font.conf \
+        qt6ct/qt6ct.default.conf:qt6ct/qt6ct.conf
+    do
+        src="$REPO/${pair%%:*}"
+        dst="$REPO/${pair#*:}"
+        if [ -e "$dst" ]; then
+            note "${pair#*:}: уже есть"
+        else
+            run cp "$src" "$dst"
+            note "${pair#*:}: создан"
+        fi
+    done
+}
+
 # ---------------------------------------------------------------- службы
 enable_services() {
     command -v systemctl >/dev/null 2>&1 || return 0
@@ -186,6 +208,7 @@ first_palette() {
 [ "$dry" = 1 ] && echo "Режим --dry-run: ничего не меняю."
 [ "$want_packages" = 1 ] && install_packages
 link_configs
+seed_configs
 [ "$want_packages" = 1 ] && enable_services
 first_palette
 

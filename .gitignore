@@ -19,3 +19,9 @@ hypr/opacity-inactive
 hypr/blur-size
 hypr/blur-passes
 hypr/opaque-apps
+
+# Личные настройки. Создаются из *.default.* при установке, панель их переписывает
+hypr/conf/monitors.lua
+hypr/conf/programs.lua
+kitty/font.conf
+qt6ct/qt6ct.conf

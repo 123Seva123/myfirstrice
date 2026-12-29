@@ -15,6 +15,22 @@ bash ~/myfirstrice/install.sh --wallpaper ~/Pictures/wall.png
 Ключи: `--optional` (ещё `packages/optional.txt`), `--no-packages` (только ссылки), `--dry-run` (показать, что будет сделано), `--yes` (без вопросов).
 Нужна версия Hyprland с конфигом на Lua. После установки выйдите из сессии и зайдите снова.
 
+## Личные настройки
+
+`hypr/conf/monitors.lua`, `hypr/conf/programs.lua`, `kitty/font.conf` и `qt6ct/qt6ct.conf` в git не хранятся:
+панель переписывает их под конкретную машину. `install.sh` создаёт их из файлов `*.default.*`
+и не трогает, если они уже есть.
+
+**Обновление со старой версии.** `git pull` удалит эти файлы или откажется выполняться, если они изменены.
+Сначала сохраните копии:
+
+```bash
+cd ~/myfirstrice
+files=(hypr/conf/monitors.lua hypr/conf/programs.lua kitty/font.conf qt6ct/qt6ct.conf)
+backup=$(mktemp -d ~/rice-backup.XXXXXX)
+cp --parents "${files[@]}" "$backup"/ && git checkout -- "${files[@]}" && git pull && cp -r "$backup"/. .
+```
+
 ## Первый запуск
 
 Цветовые файлы (`quickshell/Colors.qml`, `hypr/colors.lua`, `kitty/theme.conf`) создаёт matugen из обоев
