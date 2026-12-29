@@ -26,9 +26,9 @@ bash ~/myfirstrice/install.sh --wallpaper ~/Pictures/wall.png
 
 ```bash
 cd ~/myfirstrice
-files="hypr/conf/monitors.lua hypr/conf/programs.lua kitty/font.conf qt6ct/qt6ct.conf"
+files=(hypr/conf/monitors.lua hypr/conf/programs.lua kitty/font.conf qt6ct/qt6ct.conf)
 backup=$(mktemp -d ~/rice-backup.XXXXXX)
-cp --parents $files "$backup"/ && git checkout -- $files && git pull && cp -r "$backup"/. .
+cp --parents "${files[@]}" "$backup"/ && git checkout -- "${files[@]}" && git pull && cp -r "$backup"/. .
 ```
 
 ## Первый запуск
