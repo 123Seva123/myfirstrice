@@ -3,6 +3,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
 import "../media"
@@ -133,6 +134,8 @@ Scope {
 
                     ListView {
                         id: rows
+                        ScrollBar.vertical: ThinScrollBar {}
+                        acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -150,7 +153,7 @@ Scope {
                             readonly property string iconSource: isAuto || !modelData.desktopEntry
                                 ? "" : Quickshell.iconPath(modelData.desktopEntry, true)
 
-                            width: ListView.view.width
+                            width: ListView.view.width - 14
                             height: root.rowHeight
                             radius: Settings.r(12)
                             color: selected ? Colors.primary

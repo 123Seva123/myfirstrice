@@ -1,5 +1,6 @@
 import Quickshell
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
 
@@ -7,6 +8,8 @@ import ".."
 // Сохраняется в Settings, часы в баре меняются сразу.
 Flickable {
     id: tab
+    ScrollBar.vertical: ThinScrollBar {}
+    acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
     clip: true
     contentWidth: width
     contentHeight: col.implicitHeight
@@ -16,7 +19,7 @@ Flickable {
 
     ColumnLayout {
         id: col
-        width: tab.width
+        width: tab.width - 14
         spacing: 16
 
         // Как часы выглядят сейчас

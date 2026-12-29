@@ -18,6 +18,18 @@ qt6ct                       # тема Qt-приложений
 # Шрифты
 ttf-jetbrains-mono          # моноширинный шрифт по умолчанию
 ttf-nerd-fonts-symbols      # глифы значков в баре и панели
+# Выбор в панели: интерфейс
+inter-font
+ttf-fira-sans
+ttf-ubuntu-font-family
+ttf-roboto
+adobe-source-sans-fonts
+ttf-ibm-plex                # есть и моноширинный
+# Выбор в панели: моноширинные
+ttf-fira-code
+ttf-cascadia-code
+ttf-hack
+ttf-roboto-mono
 
 # Звук
 pipewire
@@ -29,6 +41,7 @@ wl-clipboard                # wl-copy, wl-paste
 cliphist                    # история буфера (Super+V)
 grim                        # снимок экрана
 slurp                       # выбор области для скриншота
+swappy                      # рисование на скриншотах
 libnotify                   # notify-send для скриншотов
 
 # Остальное, что использует оболочка

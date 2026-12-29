@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
 
@@ -6,6 +7,8 @@ import ".."
 // Сохраняется в Settings, показатель в баре меняется сразу.
 Flickable {
     id: tab
+    ScrollBar.vertical: ThinScrollBar {}
+    acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
 
     property string kind: "cpu"
 
@@ -18,7 +21,7 @@ Flickable {
 
     ColumnLayout {
         id: col
-        width: tab.width
+        width: tab.width - 14
         spacing: 16
 
         // Как показатель выглядит сейчас (тот же BarStat, что в баре)

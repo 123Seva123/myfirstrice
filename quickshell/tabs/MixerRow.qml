@@ -4,7 +4,8 @@ import ".."
 
 // Компактная строка микшера: название, проценты, кнопка выключения звука и слайдер.
 // Используется для устройств вывода и для приложений (StreamRow.qml).
-// Слайдер: клик и перетаскивание, колесо меняет на 5%.
+// С клавиатуры строка — одна остановка (ползунок): влево/вправо громкость,
+// M или пробел выключает звук, Enter выбирает устройство.
 ColumnLayout {
     id: row
     property string title: ""
@@ -20,6 +21,8 @@ ColumnLayout {
     signal step(real d)
     signal toggleMute()
     signal titleClicked()
+    // Enter на ползунке
+    signal activate()
 
     spacing: 4
 
@@ -39,6 +42,7 @@ ColumnLayout {
             KeyboardMouseArea {
                 anchors.fill: parent
                 enabled: row.titleClickable
+                keyboardEnabled: false
                 cursorShape: row.titleClickable ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: row.titleClicked()
             }
@@ -79,6 +83,7 @@ ColumnLayout {
             }
             KeyboardMouseArea {
                 id: muteMouse
+                keyboardEnabled: false
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
@@ -93,12 +98,39 @@ ColumnLayout {
         Layout.preferredHeight: 22
         activeFocusOnTab: true
 
+        // Прокручивает страницу так, чтобы ползунок с подписью был виден
+        onActiveFocusChanged: {
+            if (!activeFocus) return
+            let page = parent
+            while (page && page.contentY === undefined) page = page.parent
+            if (!page) return
+            const top = slider.mapToItem(page.contentItem, 0, 0).y
+            const max = Math.max(0, page.contentHeight - page.height)
+            if (top - 40 < page.contentY) page.contentY = Math.max(0, top - 40)
+            else if (top + slider.height + 48 > page.contentY + page.height)
+                page.contentY = Math.min(max, top + slider.height + 48 - page.height)
+        }
+
+        // Вверх/вниз: на соседнюю остановку от этого ползунка
+        function leave(forward) {
+            const next = slider.nextItemInFocusChain(forward)
+            if (next && next !== slider) next.forceActiveFocus()
+        }
+        Keys.onUpPressed: leave(false)
+        Keys.onDownPressed: leave(true)
+
         Keys.onPressed: event => {
-            if (event.key === Qt.Key_Right || event.key === Qt.Key_Up) {
+            if (event.key === Qt.Key_Right) {
                 row.step(0.05)
                 event.accepted = true
-            } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Down) {
+            } else if (event.key === Qt.Key_Left) {
                 row.step(-0.05)
+                event.accepted = true
+            } else if (event.key === Qt.Key_M || event.key === Qt.Key_Space || event.text.toLowerCase() === "ь") {
+                if (!event.isAutoRepeat) row.toggleMute()
+                event.accepted = true
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                if (!event.isAutoRepeat) row.activate()
                 event.accepted = true
             } else if (event.key === Qt.Key_Home) {
                 row.setValue(0)
@@ -151,7 +183,6 @@ ColumnLayout {
 
             onPressed: mouse => setFrom(mouse.x)
             onPositionChanged: mouse => { if (pressed) setFrom(mouse.x) }
-            onWheel: wheel => row.step(wheel.angleDelta.y > 0 ? 0.05 : -0.05)
         }
     }
 }

@@ -14,25 +14,24 @@ Flickable {
     contentHeight: col.implicitHeight
     boundsBehavior: Flickable.StopAtBounds
 
-    ScrollBar.vertical: ScrollBar {
-        id: bar
-        policy: ScrollBar.AsNeeded
-        implicitWidth: 6
-        background: Item {}
-        contentItem: Rectangle {
-            implicitWidth: 6
-            radius: Settings.r(3)
-            color: Colors.primary
-            opacity: bar.pressed ? 0.9 : bar.active ? 0.6 : 0.3
-            Behavior on opacity { NumberAnimation { duration: 120 } }
-        }
-    }
+    ScrollBar.vertical: ThinScrollBar {}
+    acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
 
     ColumnLayout {
         id: col
         // Справа остаётся место под полосу прокрутки
-        width: flick.width - 12
+        width: flick.width - 14
         spacing: 12
+
+        Text {
+            Layout.fillWidth: true
+            text: "←→ громкость · M выключить звук · Enter выбрать устройство"
+            color: Colors.text
+            opacity: 0.5
+            font.family: Settings.uiFontFamily
+            font.pixelSize: 11
+            wrapMode: Text.WordWrap
+        }
 
         Text {
             text: "Устройства вывода"
@@ -58,6 +57,7 @@ Flickable {
                 value: modelData.audio?.volume ?? 0
                 muted: modelData.audio?.muted ?? false
                 onTitleClicked: SysState.setDefaultSink(modelData)
+                onActivate: SysState.setDefaultSink(modelData)
                 onSetValue: v => SysState.setNodeVolume(modelData, v)
                 onStep: d => SysState.setNodeVolume(modelData, (modelData.audio?.volume ?? 0) + d)
                 onToggleMute: SysState.toggleNodeMute(modelData)

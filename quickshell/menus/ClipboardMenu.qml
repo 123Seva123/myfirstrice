@@ -229,6 +229,13 @@ Scope {
                                 root.current = 0
                             }
                             Keys.onEscapePressed: root.shown = false
+                            Keys.onPressed: event => {
+                                const step = event.key === Qt.Key_PageDown ? 8 : event.key === Qt.Key_PageUp ? -8 : 0
+                                if (step === 0) return
+                                root.current = Math.max(0, Math.min(root.filtered.length - 1, root.current + step))
+                                list.positionViewAtIndex(root.current, ListView.Contain)
+                                event.accepted = true
+                            }
                             Keys.onDownPressed: {
                                 if (root.current < root.filtered.length - 1) root.current++
                                 list.positionViewAtIndex(root.current, ListView.Contain)
@@ -249,6 +256,8 @@ Scope {
 
                     ListView {
                         id: list
+                        ScrollBar.vertical: ThinScrollBar {}
+                        acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -260,7 +269,7 @@ Scope {
                             id: row
                             required property var modelData
                             required property int index
-                            width: list.width
+                            width: list.width - 14
                             height: 40
                             radius: Settings.r(12)
                             color: index === root.current ? Settings.fillActive

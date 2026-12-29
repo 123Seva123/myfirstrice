@@ -230,7 +230,7 @@ Scope {
             }
 
             function focusNext(forward) {
-                const next = dim.nextItemInFocusChain(forward)
+                const next = (dim.Window.activeFocusItem || dim).nextItemInFocusChain(forward)
                 if (next && next !== dim) {
                     next.forceActiveFocus()
                     pageScroll.reveal(next)
@@ -343,10 +343,14 @@ Scope {
                         }
                     }
 
-                    // Прокрутка: страницы, что не помещаются по высоте, листаются колесом или перетаскиванием.
+                    // Прокрутка: страницы, что не помещаются по высоте, листаются колесом или полосой прокрутки.
                     // Страницы со своим списком просто занимают всю высоту
                     Flickable {
                         id: pageScroll
+                        // где мышь была в прошлый раз (null, пока не появлялась)
+                        property var pointer: null
+                        ScrollBar.vertical: ThinScrollBar {}
+                        acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -370,7 +374,7 @@ Scope {
 
                         Loader {
                         id: pageLoader
-                        width: pageScroll.width
+                        width: pageScroll.width - (pageScroll.interactive ? 14 : 0)
                         height: Math.max(pageScroll.height, item ? item.implicitHeight : 0)
                         sourceComponent: root.isMenu(root.activeTab) ? menuPage
                                        : root.activeTab === "defaults" ? defaultsTab
@@ -438,10 +442,18 @@ Scope {
                             }
 
                             MouseArea {
+                                id: hover
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onPositionChanged: root.menuIndex = item.index
+                                // выбор меняем, только если сдвинулась сама мышь, а не меню под ней
+                                onPositionChanged: event => {
+                                    const p = hover.mapToItem(pageScroll, event.x, event.y)
+                                    const last = pageScroll.pointer
+                                    pageScroll.pointer = p
+                                    if (last && (Math.abs(p.x - last.x) > 1 || Math.abs(p.y - last.y) > 1))
+                                        root.menuIndex = item.index
+                                }
                                 onClicked: root.openPage(item.modelData.id)
                             }
                         }

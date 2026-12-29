@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
 
@@ -423,6 +424,8 @@ Scope {
                 id: modulesPage
 
                 Flickable {
+                    ScrollBar.vertical: ThinScrollBar {}
+                    acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
                     clip: true
                     contentWidth: width
                     contentHeight: mcol.implicitHeight
@@ -430,7 +433,7 @@ Scope {
 
                     ColumnLayout {
                         id: mcol
-                        width: parent.width
+                        width: parent.width - 14
                         spacing: 14
 
                         // Склад: только то, чего нет на баре. Модуль берут отсюда перетаскиванием
@@ -541,6 +544,8 @@ Scope {
                 id: colorPage
 
                 Flickable {
+                    ScrollBar.vertical: ThinScrollBar {}
+                    acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
                     clip: true
                     contentWidth: width
                     contentHeight: ccol.implicitHeight
@@ -548,7 +553,7 @@ Scope {
 
                     ColumnLayout {
                         id: ccol
-                        width: parent.width
+                        width: parent.width - 14
                         spacing: 12
 
                         Text {
@@ -595,6 +600,8 @@ Scope {
                 id: workspacesPage
 
                 Flickable {
+                    ScrollBar.vertical: ThinScrollBar {}
+                    acceptedButtons: Qt.NoButton   // мышью листаем колесом и полосой, не перетаскиванием
                     clip: true
                     contentWidth: width
                     contentHeight: ws.implicitHeight
@@ -602,7 +609,7 @@ Scope {
 
                     WorkspacesSettingsTab {
                         id: ws
-                        width: parent.width
+                        width: parent.width - 14
                     }
                 }
             }
