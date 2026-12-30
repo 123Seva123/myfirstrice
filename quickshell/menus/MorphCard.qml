@@ -30,6 +30,9 @@ Rectangle {
     property bool blob: false
     property real externalProgress: 0
 
+    // Непрозрачная тематическая подложка для страниц настроек, в том числе в режиме стекла.
+    property bool opaqueSurface: false
+
     // Полноэкранное окно на воркспейсе: бара (и рамки) не видно, расти из него нечему. Тогда меню открывается на своём
     // обычном месте без морфинга: просто проявляется и чуть увеличивается. Меню, что и так по центру, остаётся по центру
     property bool fullscreenActive: false
@@ -104,7 +107,8 @@ Rectangle {
 
     readonly property color pillColor: Settings.barBg
     readonly property real colorMix: clamp01(progress)
-    color: Settings.glass ? "transparent"
+    color: opaqueSurface && !useBlob ? Qt.alpha(Colors.surfaceContainer, 1)
+         : Settings.glass ? "transparent"
          : fade ? Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g, Colors.surfaceContainer.b, Settings.menuAlpha(0.92))
          : useBlob ? "transparent"
          : Qt.rgba(mix(pillColor.r, Colors.surfaceContainer.r, colorMix),
@@ -146,7 +150,7 @@ Rectangle {
 
     Loader {
         anchors.fill: parent
-        active: Settings.glass && !card.useBlob
+        active: Settings.glass && !card.useBlob && !card.opaqueSurface
         sourceComponent: GlassSurface {
             origin: Qt.point(card.x, card.y)
             screenSize: Qt.size(card.parent.width, card.parent.height)
