@@ -188,9 +188,9 @@ Item {
         return { pos: x0, len: x1 - x0 }
     }
 
-    BarIsland { id: leftIsland;   span: root.islands ? root.zoneSpan("left") : null }
-    BarIsland { id: centerIsland; span: root.islands ? root.zoneSpan("center") : null }
-    BarIsland { id: rightIsland;  span: root.islands ? root.zoneSpan("right") : null }
+    BarIsland { id: leftIsland;   span: root.islands ? root.zoneSpan("left") : null; screenSize: Qt.size(root.screenWidth, root.screenHeight) }
+    BarIsland { id: centerIsland; span: root.islands ? root.zoneSpan("center") : null; screenSize: Qt.size(root.screenWidth, root.screenHeight) }
+    BarIsland { id: rightIsland;  span: root.islands ? root.zoneSpan("right") : null; screenSize: Qt.size(root.screenWidth, root.screenHeight) }
     // Нужны shell.qml для маски кликов (между островами клики идут в окна под баром)
     readonly property var islandItems: [leftIsland, centerIsland, rightIsland]
 

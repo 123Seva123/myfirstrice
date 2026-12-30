@@ -119,6 +119,7 @@ Scope {
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "rice-menu"
             WlrLayershell.keyboardFocus: (root.shown && isTarget) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             Connections {
@@ -151,7 +152,7 @@ Scope {
                 width: 480
                 height: 520
                 radius: Settings.r(24)
-                color: Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g, Colors.surfaceContainer.b, 0.95)
+                color: Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g, Colors.surfaceContainer.b, Settings.menuAlpha(0.95))
                 border.width: 1
                 border.color: Qt.rgba(Colors.primary.r, Colors.primary.g, Colors.primary.b, 0.35)
                 opacity: root.shown ? 1 : 0
@@ -159,6 +160,8 @@ Scope {
 
                 Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 Behavior on scale   { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+                GlassRim { radius: card.radius }
 
                 MouseArea { anchors.fill: parent }
 

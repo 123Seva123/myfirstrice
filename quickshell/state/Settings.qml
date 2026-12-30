@@ -37,6 +37,25 @@ Singleton {
     property alias clockCustom: adapter.clockCustom
     property alias mediaSource: adapter.mediaSource
     property alias blobBorder: adapter.blobBorder
+    property alias barGlass: adapter.barGlass
+    property alias glassRefraction: adapter.glassRefraction
+    property alias glassBlur: adapter.glassBlur
+    property alias glassTint: adapter.glassTint
+
+    // Стекло на баре; стиль «рамка» рисуется своим шейдером, там его нет
+    readonly property bool glass: barGlass && !blob
+    // Непрозрачность фона меню: у стекла сквозь него видны размытые окна. Должна оставаться выше ignore_alpha
+    // из правила слоя rice-menu (conf/rules.lua), иначе Hyprland перестанет размывать
+    function menuAlpha(normal) { return glass ? 0.6 + glassTint * 0.003 : normal }
+    // Текущие обои (их путь пишет matugen/wallpaper-sync.sh): стекло преломляет их копию
+    readonly property string wallpaperPath: wallpaperCache.text().trim()
+    FileView {
+        id: wallpaperCache
+        path: Quickshell.env("HOME") + "/.cache/current-wallpaper"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+    }
 
     // Формат часов в баре (Qt.formatDateTime): свой, если задан, иначе из настроек часов
     readonly property string clockFormat: {
@@ -110,7 +129,8 @@ Singleton {
         const x = luminance(a), y = luminance(b)
         return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
     }
-    readonly property color barBg: Colors[barColor] ?? Colors.primaryContainer
+    // У слабо окрашенного стекла цвет бара почти не виден, и контраст считается по тёмному (или светлому) фону темы
+    readonly property color barBg: glass && glassTint < 50 ? Colors.surface : (Colors[barColor] ?? Colors.primaryContainer)
     readonly property color barText: contrast(Colors.text, barBg) >= 4.5 ? Colors.text
         : luminance(barBg) > 0.18 ? "#111111" : "#f2f2f2"
     readonly property color barAccent: contrast(Colors.primary, barBg) >= 2 ? Colors.primary : barText
@@ -238,6 +258,11 @@ Singleton {
             property string mediaSource: ""
             // Стиль бара «рамка»: толщина рамки на трёх остальных сторонах экрана, пиксели (0 — только бар и скруглённые углы)
             property int blobBorder: 8
+            // «Жидкое стекло» на сплошном баре и островах; сила преломления, размытие и насыщенность цветом бара: 0–100
+            property bool barGlass: false
+            property int glassRefraction: 50
+            property int glassBlur: 20
+            property int glassTint: 35
         }
     }
 }

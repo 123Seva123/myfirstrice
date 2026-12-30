@@ -235,6 +235,69 @@ Flickable {
         }
 
         Text {
+            visible: !Settings.blob
+            text: "Жидкое стекло"
+            color: Colors.text
+            font.family: Settings.uiFontFamily
+            font.pixelSize: 14
+            font.bold: true
+        }
+
+        RowLayout {
+            visible: !Settings.blob
+            Layout.fillWidth: true
+            spacing: 8
+
+            BarChip {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                label: "Выключено"
+                selected: !Settings.barGlass
+                onClicked: Settings.barGlass = false
+            }
+            BarChip {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                label: "Включено"
+                selected: Settings.barGlass
+                onClicked: Settings.barGlass = true
+            }
+        }
+
+        GlassSlider {
+            visible: Settings.glass
+            Layout.fillWidth: true
+            title: "Преломление"
+            value: Settings.glassRefraction
+            onMoved: v => Settings.glassRefraction = v
+        }
+        GlassSlider {
+            visible: Settings.glass
+            Layout.fillWidth: true
+            title: "Размытие"
+            value: Settings.glassBlur
+            onMoved: v => Settings.glassBlur = v
+        }
+        GlassSlider {
+            visible: Settings.glass
+            Layout.fillWidth: true
+            title: "Цвет темы"
+            value: Settings.glassTint
+            onMoved: v => Settings.glassTint = v
+        }
+
+        Text {
+            visible: Settings.glass
+            Layout.fillWidth: true
+            text: "Бар преломляет обои: окна, заехавшие под него, сквозь стекло не видны. Меню матовые: за ними размываются окна (сила размытия — в настройках прозрачности). «Цвет темы» окрашивает стекло в цвет бара; 0 — совсем чистое. Если вместо стекла обычная полупрозрачная заливка, соберите шейдер: quickshell/glass/build.sh."
+            wrapMode: Text.WordWrap
+            color: Colors.text
+            opacity: 0.7
+            font.family: Settings.uiFontFamily
+            font.pixelSize: 13
+        }
+
+        Text {
             text: "Размер бара"
             color: Colors.text
             font.family: Settings.uiFontFamily
