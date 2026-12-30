@@ -121,9 +121,8 @@ Flickable {
                     Layout.fillWidth: true
                     text: report.checkedAt ? "Последняя проверка: " + Qt.formatDateTime(new Date(report.checkedAt * 1000), "dd.MM.yyyy HH:mm") : ""
                     color: Colors.text
-                    opacity: 0.6
                     font.family: Settings.uiFontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: 12
                 }
             }
         }
@@ -181,10 +180,11 @@ Flickable {
         }
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 72
+            Layout.preferredHeight: systemDetails.implicitHeight + 24
             radius: Settings.r(14)
             color: Settings.fill
             ColumnLayout {
+                id: systemDetails
                 anchors.fill: parent
                 anchors.margins: 12
                 spacing: 2
@@ -199,10 +199,9 @@ Flickable {
                     Layout.fillWidth: true
                     text: report.system?.message || ""
                     color: report.system?.error ? Colors.error : Colors.text
-                    opacity: report.system?.error ? 1 : 0.65
                     font.family: Settings.uiFontFamily
-                    font.pixelSize: 11
-                    elide: Text.ElideRight
+                    font.pixelSize: 12
+                    wrapMode: Text.WordWrap
                 }
             }
         }
@@ -219,9 +218,8 @@ Flickable {
             text: "Системные пакеты обновляются в обычном терминале: pacman сам покажет список и попросит подтверждение. Перед обновлением райса локальные изменения временно сохраняются и возвращаются после fast-forward; при конфликте они остаются в Git stash для ручного разрешения."
             wrapMode: Text.WordWrap
             color: Colors.text
-            opacity: 0.65
             font.family: Settings.uiFontFamily
-            font.pixelSize: 11
+            font.pixelSize: 12
         }
 
         Text {
@@ -271,12 +269,12 @@ Flickable {
         signal clicked()
         implicitHeight: 36
         radius: Settings.r(999)
-        color: accent ? Colors.primary : (mouse.containsMouse ? Settings.fillHover : Settings.fill)
-        opacity: enabled ? 1 : 0.45
+        color: enabled && accent ? Colors.primary : (enabled && mouse.containsMouse ? Settings.fillHover : Settings.fill)
         Text {
             anchors.centerIn: parent
             text: parent.label
-            color: parent.accent ? Colors.textOnPrimary : Colors.text
+            color: parent.enabled && parent.accent ? Colors.textOnPrimary : Colors.text
+            opacity: parent.enabled ? 1 : 0.65
             font.family: Settings.uiFontFamily
             font.pixelSize: 12
             font.bold: true

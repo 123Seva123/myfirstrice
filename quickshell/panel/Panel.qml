@@ -312,6 +312,14 @@ Scope {
                     }
                 }
 
+                // На странице обновлений длинные пояснения должны читаться и поверх светлых обоев со стеклом.
+                Rectangle {
+                    anchors.fill: parent
+                    visible: root.activeTab === "updates"
+                    radius: card.radius
+                    color: Qt.alpha(Colors.surfaceContainer, 1)
+                }
+
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 16
