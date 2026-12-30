@@ -18,6 +18,7 @@ Item {
     property var statMenu: null
     property var mediaMenu: null
     property var panelMenu: null
+    property var jokesMenu: null
     property string screenName: ""
     property int screenWidth: 0
     property int screenHeight: 0
@@ -38,7 +39,7 @@ Item {
         logo: "left", workspaces: "left", clock: "center", media: "center", cava: "center",
         tray: "right",
         network: "right", bluetooth: "right", sound: "right", notifications: "right",
-        ram: "right", cpu: "right", layout: "right", power: "right"
+        ram: "right", cpu: "right", layout: "right", jokes: "right", power: "right"
     })
     // Старый ключ «indicators» (все значки одним блоком) заменяется на четыре отдельных
     readonly property var legacyKeys: ({
@@ -49,7 +50,7 @@ Item {
     readonly property var slots: ({
         logo: logoSlot, workspaces: wsSlot, clock: clockSlot, media: mediaSlot, cava: cavaSlot, tray: traySlot,
         network: netSlot, bluetooth: btSlot, sound: sndSlot, notifications: ntfSlot,
-        ram: ramSlot, cpu: cpuSlot, layout: layoutSlot, power: pwrSlot
+        ram: ramSlot, cpu: cpuSlot, layout: layoutSlot, jokes: jokesSlot, power: pwrSlot
     })
 
     // ---- Раскладка ----
@@ -170,7 +171,7 @@ Item {
 
     function lengthOf(k) { return naturalLengthOf(k) * layoutScale }
     // Крайним круглым элементам нужен небольшой отступ, квадратикам столов побольше
-    function edgeOf(k) { return k === "logo" || k === "power" || indOrder.indexOf(k) >= 0 ? 4 : 10 }
+    function edgeOf(k) { return k === "logo" || k === "power" || k === "jokes" || indOrder.indexOf(k) >= 0 ? 4 : 10 }
 
     // ---- Острова ----
     // В стиле «острова» у каждой непустой зоны своя «таблетка» (BarIsland): она охватывает видимые
@@ -885,6 +886,44 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", "next"])
+            }
+        }
+    }
+
+    // Блокнот анекдотов (menus/JokesMenu.qml)
+    BarSlot {
+        id: jokesSlot
+        key: "jokes"
+        host: root
+        visible: Settings.moduleOn("jokes")
+
+        Rectangle {
+            id: jokesButton
+            width: Settings.barHeight - 8
+            height: width
+            radius: Settings.barRounded ? width / 2 : 0
+            color: jokesMouse.containsMouse
+                   || (root.jokesMenu !== null && root.jokesMenu.shown && root.jokesMenu.monitor === root.screenName)
+                   ? Qt.alpha(Settings.barText, 0.18) : "transparent"
+
+            // Глиф Nerd Font «smile» (U+F118)
+            Text {
+                anchors.centerIn: parent
+                text: "\uf118"
+                color: Settings.barText
+                font.family: "Symbols Nerd Font"
+                font.pixelSize: Math.round(Settings.barHeight * 0.5)
+            }
+
+            MouseArea {
+                id: jokesMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    const span = Settings.barSpan(jokesButton)
+                    root.jokesMenu?.toggle(root.screenName, span.center, span.start, span.length)
+                }
             }
         }
     }

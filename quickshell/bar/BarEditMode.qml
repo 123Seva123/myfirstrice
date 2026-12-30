@@ -41,6 +41,7 @@ Scope {
         { id: "ram",           label: "Память",      settings: true },
         { id: "cpu",           label: "CPU",         settings: true },
         { id: "layout",        label: "Раскладка",   settings: false },
+        { id: "jokes",         label: "Анекдоты",    settings: false },
         { id: "power",         label: "Выход",       settings: false }
     ]
 

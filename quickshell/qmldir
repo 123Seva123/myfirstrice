@@ -45,6 +45,7 @@ MixerRow tabs/MixerRow.qml
 StreamRow tabs/StreamRow.qml
 SoundTab tabs/SoundTab.qml
 ClipboardMenu menus/ClipboardMenu.qml
+JokesMenu menus/JokesMenu.qml
 singleton TrayState state/TrayState.qml
 singleton SysStats state/SysStats.qml
 DisplaysTab panel/DisplaysTab.qml

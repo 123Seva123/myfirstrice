@@ -30,6 +30,9 @@ ShellRoot {
     // Большая версия CPU и памяти (открывается кликом на кольцо или значение в баре)
     StatMenu { id: statMenuScope }
 
+    // Блокнот анекдотов (открывается кнопкой на баре)
+    JokesMenu { id: jokesMenuScope }
+
     // История буфера обмена (Super+V, quickshell ipc call clipboard toggle): cliphist
     ClipboardMenu {}
 
@@ -132,7 +135,7 @@ ShellRoot {
                 visible: Settings.blob
                 // Меню, которое сейчас раскрыто на этом мониторе: из него и растёт панель
                 readonly property var menu: {
-                    for (const m of [quickMenu, clockMenuScope, statMenuScope, mediaMenuLoader.item, mainPanel])
+                    for (const m of [quickMenu, clockMenuScope, statMenuScope, mediaMenuLoader.item, mainPanel, jokesMenuScope])
                         if (m && m.monitor === win.modelData.name && m.progress > 0) return m
                     return null
                 }
@@ -182,6 +185,7 @@ ShellRoot {
                     statMenu: statMenuScope
                     mediaMenu: mediaMenuLoader.item
                     panelMenu: mainPanel
+                    jokesMenu: jokesMenuScope
                     screenName: win.modelData.name
                     screenWidth: win.modelData.width
                     screenHeight: win.modelData.height
