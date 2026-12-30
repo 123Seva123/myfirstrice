@@ -103,7 +103,8 @@ Scope {
         "barColor", "barSize", "barRounded", "barStyle", "barAttached", "barPosition", "barZones", "uiRounded",
         "wsMode", "netStyle", "statStyle", "cpuStyle", "ramStyle", "cpuLabel", "ramLabel",
         "cpuShowTemp", "ramValue",
-        "clockSeconds", "clock24", "clockDate", "clockCustom"
+        "clockSeconds", "clock24", "clockDate", "clockCustom",
+        "barGlass", "glassRefraction", "glassBlur", "glassDim"
     ]
     // Текущие значения одной строкой: меняется при любом изменении из editKeys
     readonly property string current: {

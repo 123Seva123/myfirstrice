@@ -9,6 +9,8 @@ Rectangle {
     property var span: null    // { pos, len } вдоль бара или null
 
     readonly property bool vertical: Settings.vertical
+    property size screenSize: Qt.size(1, 1)
+    readonly property rect barPlace: Settings.barGeometry(screenSize.width, screenSize.height)
 
     visible: span !== null
     x: !vertical && span ? span.pos : 0
@@ -26,9 +28,22 @@ Rectangle {
     topRightRadius: flatTop || flatRight ? 0 : radius
     bottomLeftRadius: flatBottom || flatLeft ? 0 : radius
     bottomRightRadius: flatBottom || flatRight ? 0 : radius
-    color: Colors[Settings.barColor] ?? Colors.primaryContainer
-    border.width: 1
+    color: Settings.glass ? "transparent" : (Colors[Settings.barColor] ?? Colors.primaryContainer)
+    border.width: Settings.glass ? 0 : 1
     border.color: Qt.lighter(color, 1.3)
+
+    Loader {
+        anchors.fill: parent
+        active: Settings.glass && island.visible
+        sourceComponent: GlassSurface {
+            origin: Qt.point(island.barPlace.x + island.x, island.barPlace.y + island.y)
+            screenSize: island.screenSize
+            topLeftRadius: island.topLeftRadius
+            topRightRadius: island.topRightRadius
+            bottomRightRadius: island.bottomRightRadius
+            bottomLeftRadius: island.bottomLeftRadius
+        }
+    }
 
     // Так же плавно, как сдвигаются сами элементы (BarSlot)
     Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }

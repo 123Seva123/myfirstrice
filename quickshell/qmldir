@@ -58,5 +58,7 @@ singleton KeyboardState state/KeyboardState.qml
 singleton BlobGeometry blob/BlobGeometry.qml
 BlobFrame blob/BlobFrame.qml
 BlobSide blob/BlobSide.qml
+GlassSurface glass/GlassSurface.qml
+GlassSlider panel/GlassSlider.qml
 MenuMotion menus/MenuMotion.qml
 ThinScrollBar ThinScrollBar.qml

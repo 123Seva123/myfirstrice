@@ -171,9 +171,23 @@ ShellRoot {
                 // Прижатый к краям бар без скруглённых концов: «таблетка» у самой кромки экрана выглядела бы странно
                 radius: Settings.barRounded && !Settings.attached && !Settings.blob ? 999 : 0
                 // В стиле «острова» подложку рисуют сами острова (BarIsland в BarItems), в стиле «рамка» — рамка (BlobFrame)
-                color: Settings.islands || Settings.blob ? "transparent" : (Colors[Settings.barColor] ?? Colors.primaryContainer)
-                border.width: Settings.islands || Settings.blob ? 0 : 1
+                color: Settings.islands || Settings.blob || Settings.glass ? "transparent" : (Colors[Settings.barColor] ?? Colors.primaryContainer)
+                border.width: Settings.islands || Settings.blob || Settings.glass ? 0 : 1
                 border.color: Qt.lighter(Colors[Settings.barColor] ?? Colors.primaryContainer, 1.3)
+
+                // Стекло сплошного бара (у островов своё, в BarIsland)
+                Loader {
+                    anchors.fill: parent
+                    active: Settings.glass && !Settings.islands
+                    sourceComponent: GlassSurface {
+                        origin: Qt.point(barRect.x, barRect.y)
+                        screenSize: Qt.size(win.modelData.width, win.modelData.height)
+                        topLeftRadius: barRect.radius
+                        topRightRadius: barRect.radius
+                        bottomRightRadius: barRect.radius
+                        bottomLeftRadius: barRect.radius
+                    }
+                }
 
                 // Элементы бара (логотип, столы, часы, значки) и их перетаскивание: см. BarItems.qml
                 BarItems {
