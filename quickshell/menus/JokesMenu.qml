@@ -7,10 +7,10 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
 
-// Блокнот анекдотов: растёт из кнопки на баре (или quickshell ipc call jokes toggle).
+// Блокнот с вкладками «Анекдоты» и «Заметки»: растёт из кнопки на баре (или quickshell ipc call jokes toggle).
 // Клик по записи копирует её в буфер и закрывает меню, карандаш правит, крестик удаляет (вторым нажатием).
 // Ctrl+Enter сохраняет, Esc отменяет правку или закрывает. Нужен wl-clipboard.
-// Записи лежат в ~/.local/share/myfirstrice/jokes.json, то есть вне репозитория.
+// Записи лежат в ~/.local/share/myfirstrice/ (jokes.json и notes.json), то есть вне репозитория.
 Scope {
     id: root
 
@@ -27,22 +27,32 @@ Scope {
     readonly property real progress: motion.progress
     readonly property real shownHeight: motion.shownHeight
 
+    // Открытая вкладка: "jokes" или "notes"
+    property string tab: "jokes"
+    readonly property bool isNotes: tab === "notes"
+
     // Новые записи сверху
     property var jokes: []
+    property var notes: []
+    readonly property var entries: isNotes ? notes : jokes
     property string query: ""
     // Черновик не сбрасывается при закрытии: случайный клик мимо не стирает набранное
     property string draft: ""
-    // Номер правимой записи в jokes, -1 — пишем новую
+    // Номер правимой записи в entries, -1 — пишем новую
     property int editing: -1
+    // Черновик и правка скрытой вкладки: у каждой они свои
+    property var stash: ({ draft: "", editing: -1 })
     // Номер записи, ждущей подтверждения удаления
     property int confirming: -1
-    // Непусто — файл не прочитался, и записывать поверх него нельзя
-    property string error: ""
+    // Непусто — файл вкладки не прочитался, и записывать поверх него нельзя
+    property string jokesError: ""
+    property string notesError: ""
+    readonly property string error: isNotes ? notesError : jokesError
 
-    // Для списка: { text, pos: номер в jokes }
+    // Для списка: { text, pos: номер в entries }
     readonly property var filtered: {
         const q = query.trim().toLowerCase()
-        return jokes.map((t, i) => ({ text: t, pos: i }))
+        return entries.map((t, i) => ({ text: t, pos: i }))
                     .filter(e => q === "" || e.text.toLowerCase().indexOf(q) !== -1)
     }
 
@@ -67,10 +77,21 @@ Scope {
         open(monitorName)
     }
 
+    function switchTab(name) {
+        if (name === tab) return
+        const saved = stash
+        stash = { draft: draft, editing: editing }
+        tab = name
+        draft = saved.draft
+        editing = saved.editing
+        confirming = -1
+        draftReset()
+    }
+
     function save() {
         const t = draft.trim()
         if (t === "" || error !== "") return
-        const list = jokes.slice()
+        const list = entries.slice()
         if (editing >= 0) list[editing] = t
         else list.unshift(t)
         write(list)
@@ -80,7 +101,7 @@ Scope {
     function edit(pos) {
         editing = pos
         confirming = -1
-        draft = jokes[pos]
+        draft = entries[pos]
         draftReset()
     }
 
@@ -97,7 +118,7 @@ Scope {
             return
         }
         confirming = -1
-        const list = jokes.slice()
+        const list = entries.slice()
         list.splice(pos, 1)
         if (editing === pos) cancel()
         else if (editing > pos) editing--
@@ -110,18 +131,23 @@ Scope {
     }
 
     function write(list) {
-        jokes = list
-        store.setText(JSON.stringify(list, null, 2) + "\n")
+        const json = JSON.stringify(list, null, 2) + "\n"
+        if (isNotes) {
+            notes = list
+            notesStore.setText(json)
+        } else {
+            jokes = list
+            jokesStore.setText(json)
+        }
     }
 
-    function load(raw) {
+    // Разбирает содержимое файла; null — файл повреждён
+    function parse(raw) {
         try {
             const data = raw.trim() === "" ? [] : JSON.parse(raw)
-            if (!Array.isArray(data)) throw new Error("not a list")
-            jokes = data.filter(x => typeof x === "string")
-            error = ""
+            return Array.isArray(data) ? data.filter(x => typeof x === "string") : null
         } catch (e) {
-            error = "Файл jokes.json повреждён: исправьте его, чтобы не потерять записи"
+            return null
         }
     }
 
@@ -129,16 +155,38 @@ Scope {
     Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", dir])
 
     FileView {
-        id: store
+        id: jokesStore
         path: root.dir + "/jokes.json"
         blockLoading: true
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: root.load(text())
+        onLoaded: {
+            const list = root.parse(text())
+            if (list !== null) root.jokes = list
+            root.jokesError = list !== null ? "" : "Файл jokes.json повреждён: исправьте его, чтобы не потерять записи"
+        }
         // Файла ещё нет — это нормально, любая другая ошибка запрещает запись
         onLoadFailed: err => {
-            if (err !== FileViewError.FileNotFound) root.error = "Не удалось прочитать jokes.json"
+            if (err !== FileViewError.FileNotFound) root.jokesError = "Не удалось прочитать jokes.json"
+        }
+    }
+
+    FileView {
+        id: notesStore
+        path: root.dir + "/notes.json"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            const list = root.parse(text())
+            if (list !== null) root.notes = list
+            root.notesError = list !== null ? "" : "Файл notes.json повреждён: исправьте его, чтобы не потерять записи"
+        }
+        // Файла ещё нет — это нормально, любая другая ошибка запрещает запись
+        onLoadFailed: err => {
+            if (err !== FileViewError.FileNotFound) root.notesError = "Не удалось прочитать notes.json"
         }
     }
 
@@ -217,12 +265,42 @@ Scope {
                     height: root.cardHeight - 32
                     spacing: 10
 
-                    Text {
-                        text: "Анекдоты" + (root.jokes.length > 0 ? "  ·  " + root.jokes.length : "")
-                        color: Colors.text
-                        font.family: Settings.uiFontFamily
-                        font.pixelSize: 16
-                        font.bold: true
+                    // Вкладки
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Repeater {
+                            model: ["jokes", "notes"]
+
+                            Rectangle {
+                                id: tabButton
+                                required property string modelData
+                                readonly property int count: (modelData === "notes" ? root.notes : root.jokes).length
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 32
+                                radius: Settings.r(999)
+                                color: root.tab === modelData ? Settings.fillActive
+                                     : tabMouse.containsMouse ? Settings.fillHover : Settings.fill
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: (tabButton.modelData === "notes" ? "Заметки" : "Анекдоты")
+                                        + (tabButton.count > 0 ? "  ·  " + tabButton.count : "")
+                                    color: Colors.text
+                                    font.family: Settings.uiFontFamily
+                                    font.pixelSize: 13
+                                    font.bold: root.tab === tabButton.modelData
+                                }
+                                MouseArea {
+                                    id: tabMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.switchTab(tabButton.modelData)
+                                }
+                            }
+                        }
                     }
 
                     // Поле ввода нового или правимого анекдота
@@ -242,7 +320,7 @@ Scope {
                                 wrapMode: TextEdit.Wrap
                                 textFormat: TextEdit.PlainText
                                 color: Colors.text
-                                placeholderText: "Новый анекдот"
+                                placeholderText: root.isNotes ? "Новая заметка" : "Новый анекдот"
                                 placeholderTextColor: Qt.alpha(Colors.text, 0.5)
                                 font.family: Settings.uiFontFamily
                                 font.pixelSize: 14
@@ -422,7 +500,7 @@ Scope {
                         Text {
                             anchors.centerIn: parent
                             visible: root.filtered.length === 0 && root.error === ""
-                            text: root.query.trim() !== "" ? "Ничего не найдено" : "Пока ни одного анекдота"
+                            text: root.query.trim() !== "" ? "Ничего не найдено" : root.isNotes ? "Заметок пока нет" : "Пока ни одного анекдота"
                             color: Colors.text
                             opacity: 0.6
                             font.family: Settings.uiFontFamily
@@ -432,7 +510,7 @@ Scope {
 
                     Text {
                         Layout.fillWidth: true
-                        text: root.error !== "" ? root.error : "Клик по анекдоту копирует его"
+                        text: root.error !== "" ? root.error : "Клик по записи копирует её"
                         wrapMode: Text.WordWrap
                         horizontalAlignment: Text.AlignHCenter
                         color: root.error !== "" ? Colors.error : Colors.text
