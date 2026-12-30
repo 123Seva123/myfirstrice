@@ -75,6 +75,60 @@ class UpdateMenuTests(unittest.TestCase):
             self.assertEqual(updates.system_update(), 2)
             run.assert_not_called()
 
+    def test_rice_update_stashes_and_restores_local_changes(self):
+        def git_result(*args, **kwargs):
+            command = list(args)
+            if command[:2] == ["status", "--porcelain"]:
+                return updates.subprocess.CompletedProcess(command, 0, " M hypr/conf/autostart.lua\n", "")
+            if command[:2] == ["stash", "push"]:
+                return updates.subprocess.CompletedProcess(command, 0, "Saved working directory\n", "")
+            if command[:2] == ["stash", "list"]:
+                return updates.subprocess.CompletedProcess(command, 0, "stash@{0}\tOn main: myfirstrice-auto-update-123-123\n", "")
+            if command[:2] == ["stash", "apply"] or command[:2] == ["stash", "drop"]:
+                return updates.subprocess.CompletedProcess(command, 0, "", "")
+            if command[:2] == ["merge", "--ff-only"]:
+                return updates.subprocess.CompletedProcess(command, 0, "", "")
+            self.fail(f"Unexpected git command: {command}")
+
+        rice = {"available": 2, "message": "Доступно обновлений: 2", "error": False, "blocked": False}
+        with patch.object(updates, "git", side_effect=git_result) as git, \
+                patch.object(updates, "git_info", return_value=(rice, "origin/main")), \
+                patch.object(updates.time, "time", return_value=123), \
+                patch.object(updates.os, "getpid", return_value=123):
+            self.assertEqual(updates.update_rice(), (True, "Райс обновлён"))
+            commands = [call.args[:2] for call in git.call_args_list]
+            self.assertIn(("stash", "push"), commands)
+            self.assertIn(("merge", "--ff-only"), commands)
+            self.assertIn(("stash", "apply"), commands)
+            self.assertIn(("stash", "drop"), commands)
+
+    def test_rice_update_keeps_stash_when_local_changes_conflict(self):
+        def git_result(*args, **kwargs):
+            command = list(args)
+            if command[:2] == ["status", "--porcelain"]:
+                return updates.subprocess.CompletedProcess(command, 0, " M local.conf\n", "")
+            if command[:2] == ["stash", "push"]:
+                return updates.subprocess.CompletedProcess(command, 0, "Saved working directory\n", "")
+            if command[:2] == ["stash", "list"]:
+                return updates.subprocess.CompletedProcess(command, 0, "stash@{0}\tOn main: myfirstrice-auto-update-123-123\n", "")
+            if command[:2] == ["stash", "apply"]:
+                return updates.subprocess.CompletedProcess(command, 1, "", "CONFLICT")
+            if command[:2] == ["merge", "--ff-only"]:
+                return updates.subprocess.CompletedProcess(command, 0, "", "")
+            if command[:2] == ["stash", "drop"]:
+                self.fail("A conflicting stash must not be dropped")
+            self.fail(f"Unexpected git command: {command}")
+
+        rice = {"available": 1, "message": "Доступно обновлений: 1", "error": False, "blocked": False}
+        with patch.object(updates, "git", side_effect=git_result), \
+                patch.object(updates, "git_info", return_value=(rice, "origin/main")), \
+                patch.object(updates.time, "time", return_value=123), \
+                patch.object(updates.os, "getpid", return_value=123):
+            ok, message = updates.update_rice()
+            self.assertFalse(ok)
+            self.assertIn("не удалось вернуть", message)
+            self.assertIn("сохранены в Git stash", message)
+
 
 if __name__ == "__main__":
     unittest.main()
