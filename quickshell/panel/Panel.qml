@@ -494,7 +494,9 @@ Scope {
 
             Component {
                 id: updatesTab
-                UpdateTab {}
+                UpdateTab {
+                    onCloseRequested: root.shown = false
+                }
             }
 
             Component {

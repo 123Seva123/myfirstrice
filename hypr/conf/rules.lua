@@ -66,6 +66,15 @@ hl.window_rule({
     float = true,
 })
 
+hl.window_rule({
+    name  = "rice-package-updates",
+    match = { class = "^rice-updates$" },
+
+    float  = true,
+    size   = "760 440",
+    center = true,
+})
+
 -- Приложения без прозрачности и размытия. Список меняется в панели: Style → Исключения
 -- (scripts/set-opaque.sh); пока файла нет, действует список по умолчанию.
 local function opaque_apps()
