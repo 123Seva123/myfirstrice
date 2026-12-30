@@ -34,6 +34,7 @@ hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd(p.terminal .. " -e " .. 
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("quickshell ipc call panel toggle"))
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("quickshell kill; quickshell")) -- перезапуск оболочки
  -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))

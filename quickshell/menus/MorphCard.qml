@@ -104,13 +104,14 @@ Rectangle {
 
     readonly property color pillColor: Settings.barBg
     readonly property real colorMix: clamp01(progress)
-    color: fade ? Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g, Colors.surfaceContainer.b, Settings.menuAlpha(0.92))
+    color: Settings.glass ? "transparent"
+         : fade ? Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g, Colors.surfaceContainer.b, Settings.menuAlpha(0.92))
          : useBlob ? "transparent"
          : Qt.rgba(mix(pillColor.r, Colors.surfaceContainer.r, colorMix),
                    mix(pillColor.g, Colors.surfaceContainer.g, colorMix),
                    mix(pillColor.b, Colors.surfaceContainer.b, colorMix),
                    mix(Settings.menuAlpha(1), Settings.menuAlpha(0.95), colorMix))
-    border.width: useBlob ? 0 : 1
+    border.width: useBlob || Settings.glass ? 0 : 1
     border.color: Qt.rgba(Colors.primary.r, Colors.primary.g, Colors.primary.b, 0.35)
     // Только в самом начале и конце: чтобы «таблетка» не появлялась и не пропадала рывком
     opacity: fade ? (shown ? 1 : 0) : useBlob ? 1 : clamp01(progress / 0.15)
@@ -142,6 +143,19 @@ Rectangle {
             NumberAnimation { property: "progress"; duration: 220; easing.type: Easing.InOutCubic }
         }
     ]
+
+    Loader {
+        anchors.fill: parent
+        active: Settings.glass && !card.useBlob
+        sourceComponent: GlassSurface {
+            origin: Qt.point(card.x, card.y)
+            screenSize: Qt.size(card.parent.width, card.parent.height)
+            topLeftRadius: card.radius
+            topRightRadius: card.radius
+            bottomRightRadius: card.radius
+            bottomLeftRadius: card.radius
+        }
+    }
 
     GlassRim { radius: card.radius }
 

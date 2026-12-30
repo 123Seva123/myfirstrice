@@ -152,8 +152,8 @@ Scope {
                 width: 480
                 height: 520
                 radius: Settings.r(24)
-                color: Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g, Colors.surfaceContainer.b, Settings.menuAlpha(0.95))
-                border.width: 1
+                color: Settings.glass ? "transparent" : Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g, Colors.surfaceContainer.b, Settings.menuAlpha(0.95))
+                border.width: Settings.glass ? 0 : 1
                 border.color: Qt.rgba(Colors.primary.r, Colors.primary.g, Colors.primary.b, 0.35)
                 opacity: root.shown ? 1 : 0
                 scale: root.shown ? 1 : 0.95
@@ -161,6 +161,18 @@ Scope {
                 Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 Behavior on scale   { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
+                Loader {
+                    anchors.fill: parent
+                    active: Settings.glass
+                    sourceComponent: GlassSurface {
+                        origin: Qt.point(card.x, card.y)
+                        screenSize: Qt.size(card.parent.width, card.parent.height)
+                        topLeftRadius: card.radius
+                        topRightRadius: card.radius
+                        bottomRightRadius: card.radius
+                        bottomLeftRadius: card.radius
+                    }
+                }
                 GlassRim { radius: card.radius }
 
                 MouseArea { anchors.fill: parent }

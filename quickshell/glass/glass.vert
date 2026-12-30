@@ -12,7 +12,7 @@ layout(std140, binding = 0) uniform buf {
     vec2 size;          // размер стекла
     vec2 origin;        // где оно на экране
     vec2 screenSize;
-    vec2 imageSize;     // размер текстуры обоев
+    vec2 wallpaperSize; // не imageSize: это встроенное имя GLSL
     vec4 radii;         // углы: tl, tr, br, bl
     vec4 flush;         // 1, если сторона прижата к кромке экрана: left, top, right, bottom
     vec4 tint;          // подложка: цвет и её плотность в alpha

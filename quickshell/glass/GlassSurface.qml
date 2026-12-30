@@ -2,9 +2,8 @@ import QtQuick
 import Quickshell.Io
 import ".."
 
-// «Жидкое стекло»: копия обоев под этим местом экрана с преломлением у кромки и бликом (glass.frag).
-// Годится там, где позади только обои (бар резервирует своё место). Окна сквозь такое стекло не видны.
-// Пока шейдер не собран (glass/build.sh) или обои не прочитались, рисуется обычная полупрозрачная заливка.
+// «Жидкое стекло»: линза поверх копии обоев. Окна под баром она не захватывает.
+// Без текстуры или шейдера остаётся прозрачная поверхность с бликами.
 Item {
     id: glass
 
@@ -29,7 +28,7 @@ Item {
     Image {
         id: image
         visible: false
-        source: Settings.wallpaperPath !== "" ? "file://" + encodeURI(Settings.wallpaperPath).replace(/#/g, "%23").replace(/\?/g, "%3F") : ""
+        source: Settings.wallpaperPath !== "" ? "file://" + encodeURI(Settings.wallpaperPath).replace(/#/g, "%23").replace(/\?/g, "%3F") : Qt.resolvedUrl("../../wallpapers/default.jpg")
         sourceSize: glass.screenSize
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
@@ -39,11 +38,19 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !glass.ready
-        color: Qt.alpha(Colors[Settings.barColor] ?? Colors.primaryContainer, 0.7)
+        color: Qt.alpha(Colors[Settings.barColor] ?? Colors.primaryContainer,
+                        0.08 + Settings.glassTint * 0.0012)
         topLeftRadius: glass.topLeftRadius
         topRightRadius: glass.topRightRadius
         bottomRightRadius: glass.bottomRightRadius
         bottomLeftRadius: glass.bottomLeftRadius
+
+        GlassRim {
+            topLeftRadius: glass.topLeftRadius
+            topRightRadius: glass.topRightRadius
+            bottomRightRadius: glass.bottomRightRadius
+            bottomLeftRadius: glass.bottomLeftRadius
+        }
     }
 
     Loader {
@@ -51,12 +58,12 @@ Item {
         active: glass.ready
         sourceComponent: ShaderEffect {
             property var wallpaper: image
-            readonly property real refraction: Settings.glassRefraction * 0.4
-            readonly property real blur: Settings.glassBlur * 0.3
+            readonly property real refraction: Settings.glassRefraction / 100 * Math.min(width, height) * 0.75
+            readonly property real blur: Settings.glassBlur * 0.16
             readonly property size size: Qt.size(width, height)
             readonly property point origin: glass.origin
             readonly property size screenSize: glass.screenSize
-            readonly property size imageSize: Qt.size(Math.max(1, image.implicitWidth), Math.max(1, image.implicitHeight))
+            readonly property size wallpaperSize: Qt.size(Math.max(1, image.implicitWidth), Math.max(1, image.implicitHeight))
             readonly property vector4d radii: Qt.vector4d(glass.topLeftRadius, glass.topRightRadius,
                                                           glass.bottomRightRadius, glass.bottomLeftRadius)
             readonly property vector4d flush: Qt.vector4d(

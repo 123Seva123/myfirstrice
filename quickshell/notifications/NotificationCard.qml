@@ -29,9 +29,24 @@ Rectangle {
 
     implicitHeight: content.implicitHeight + 24
     radius: Settings.r(20)
-    color: Qt.rgba(Colors.surfaceContainerHigh.r, Colors.surfaceContainerHigh.g, Colors.surfaceContainerHigh.b, popup ? 0.97 : 1)
-    border.width: 1
+    color: Settings.glass ? "transparent"
+         : Qt.rgba(Colors.surfaceContainerHigh.r, Colors.surfaceContainerHigh.g, Colors.surfaceContainerHigh.b, popup ? 0.97 : 1)
+    border.width: Settings.glass ? (critical ? 2 : 0) : 1
     border.color: critical ? Colors.error : Qt.rgba(Colors.primary.r, Colors.primary.g, Colors.primary.b, 0.35)
+
+    Loader {
+        anchors.fill: parent
+        active: Settings.glass
+        sourceComponent: GlassSurface {
+            origin: Qt.point(card.x, card.y)
+            screenSize: Qt.size(card.parent.width, card.parent.height)
+            topLeftRadius: card.radius
+            topRightRadius: card.radius
+            bottomRightRadius: card.radius
+            bottomLeftRadius: card.radius
+        }
+    }
+    GlassRim { radius: card.radius }
 
     // Нажатие на тело карточки (кнопки внутри перехватывают свои клики сами)
     KeyboardMouseArea {

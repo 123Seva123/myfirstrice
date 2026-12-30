@@ -264,6 +264,27 @@ Flickable {
             }
         }
 
+        RowLayout {
+            visible: Settings.glass
+            Layout.fillWidth: true
+            spacing: 8
+
+            BarChip {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                label: "Прозрачное"
+                selected: Settings.glassBlur === 0
+                onClicked: Settings.glassBlur = 0
+            }
+            BarChip {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                label: "Матовое"
+                selected: Settings.glassBlur > 0
+                onClicked: Settings.glassBlur = 60
+            }
+        }
+
         GlassSlider {
             visible: Settings.glass
             Layout.fillWidth: true
@@ -289,7 +310,7 @@ Flickable {
         Text {
             visible: Settings.glass
             Layout.fillWidth: true
-            text: "Бар преломляет обои: окна, заехавшие под него, сквозь стекло не видны. Меню матовые: за ними размываются окна (сила размытия — в настройках прозрачности). «Цвет темы» окрашивает стекло в цвет бара; 0 — совсем чистое. Если вместо стекла обычная полупрозрачная заливка, соберите шейдер: quickshell/glass/build.sh."
+            text: "Стекло остаётся в тех же местах и не меняет цветовую тему. «Прозрачное» убирает размытие, «Матовое» включает его; точную силу можно настроить ползунком. Преломление и тонировка настраиваются отдельно. Окна под баром не захватываются, меню размывают окна средствами Hyprland."
             wrapMode: Text.WordWrap
             color: Colors.text
             opacity: 0.7
