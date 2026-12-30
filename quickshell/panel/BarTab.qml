@@ -281,15 +281,15 @@ Flickable {
         GlassSlider {
             visible: Settings.glass
             Layout.fillWidth: true
-            title: "Подложка"
-            value: Settings.glassDim
-            onMoved: v => Settings.glassDim = v
+            title: "Цвет темы"
+            value: Settings.glassTint
+            onMoved: v => Settings.glassTint = v
         }
 
         Text {
             visible: Settings.glass
             Layout.fillWidth: true
-            text: "Бар преломляет обои: окна, заехавшие под него, сквозь стекло не видны. Меню матовые: за ними размываются окна (сила размытия — в настройках прозрачности). «Подложка» затемняет стекло (в светлой теме осветляет), чтобы значки читались; 0 — совсем чистое. Если вместо стекла обычная полупрозрачная заливка, соберите шейдер: quickshell/glass/build.sh."
+            text: "Бар преломляет обои: окна, заехавшие под него, сквозь стекло не видны. Меню матовые: за ними размываются окна (сила размытия — в настройках прозрачности). «Цвет темы» окрашивает стекло в цвет бара; 0 — совсем чистое. Если вместо стекла обычная полупрозрачная заливка, соберите шейдер: quickshell/glass/build.sh."
             wrapMode: Text.WordWrap
             color: Colors.text
             opacity: 0.7

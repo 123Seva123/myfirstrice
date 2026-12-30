@@ -104,7 +104,7 @@ Scope {
         "wsMode", "netStyle", "statStyle", "cpuStyle", "ramStyle", "cpuLabel", "ramLabel",
         "cpuShowTemp", "ramValue",
         "clockSeconds", "clock24", "clockDate", "clockCustom",
-        "barGlass", "glassRefraction", "glassBlur", "glassDim"
+        "barGlass", "glassRefraction", "glassBlur", "glassTint"
     ]
     // Текущие значения одной строкой: меняется при любом изменении из editKeys
     readonly property string current: {

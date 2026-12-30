@@ -75,6 +75,10 @@ void main() {
 
     c = mix(c, tint.rgb, tint.a);
 
+    // Перелив по высоте: заметен и там, где обои под стеклом ровные и преломлять нечего
+    float h = coord.y / max(size.y, 1.0);
+    c += 0.09 * (1.0 - smoothstep(0.0, 0.6, h)) + 0.04 * smoothstep(0.7, 1.0, h);
+
     // Блик по кромке: ярче со стороны света (слева сверху) и напротив неё
     float rim = smoothstep(-1.8, -0.2, d);
     float light = abs(dot(n, normalize(vec2(-0.45, -1.0))));

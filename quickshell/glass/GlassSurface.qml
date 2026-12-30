@@ -39,7 +39,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !glass.ready
-        color: Qt.alpha(Settings.barBg, 0.7)
+        color: Qt.alpha(Colors[Settings.barColor] ?? Colors.primaryContainer, 0.7)
         topLeftRadius: glass.topLeftRadius
         topRightRadius: glass.topRightRadius
         bottomRightRadius: glass.bottomRightRadius
@@ -64,7 +64,8 @@ Item {
                 glass.origin.y <= 0 ? 1 : 0,
                 glass.origin.x + width >= glass.screenSize.width ? 1 : 0,
                 glass.origin.y + height >= glass.screenSize.height ? 1 : 0)
-            readonly property color tint: Qt.alpha(Colors.surface, Settings.glassDim / 100)
+            readonly property color tint: Qt.alpha(Colors[Settings.barColor] ?? Colors.primaryContainer,
+                                                   Settings.glassTint / 100)
 
             vertexShader: Qt.resolvedUrl("glass.vert.qsb")
             fragmentShader: Qt.resolvedUrl("glass.frag.qsb")
