@@ -906,10 +906,10 @@ Item {
                    || (root.jokesMenu !== null && root.jokesMenu.shown && root.jokesMenu.monitor === root.screenName)
                    ? Qt.alpha(Settings.barText, 0.18) : "transparent"
 
-            // Глиф Nerd Font «smile» (U+F118)
+            // Глиф Nerd Font «pencil-square-o» (U+F044)
             Text {
                 anchors.centerIn: parent
-                text: "\uf118"
+                text: "\uf044"
                 color: Settings.barText
                 font.family: "Symbols Nerd Font"
                 font.pixelSize: Math.round(Settings.barHeight * 0.5)
