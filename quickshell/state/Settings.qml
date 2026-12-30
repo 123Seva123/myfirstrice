@@ -41,6 +41,9 @@ Singleton {
     property alias glassRefraction: adapter.glassRefraction
     property alias glassBlur: adapter.glassBlur
     property alias glassTint: adapter.glassTint
+    property alias updateAutoCheck: adapter.updateAutoCheck
+    property alias updateAutoRice: adapter.updateAutoRice
+    property alias updateInterval: adapter.updateInterval
 
     // Стекло на баре; стиль «рамка» рисуется своим шейдером, там его нет
     readonly property bool glass: barGlass && !blob
@@ -263,6 +266,10 @@ Singleton {
             property int glassRefraction: 50
             property int glassBlur: 20
             property int glassTint: 35
+            // Обновления: по умолчанию только автоматическая проверка, без установки пакетов
+            property bool updateAutoCheck: false
+            property bool updateAutoRice: false
+            property string updateInterval: "daily"
         }
     }
 }
