@@ -214,14 +214,66 @@ def check() -> dict[str, Any]:
 
 
 def update_rice() -> tuple[bool, str]:
-    rice, upstream = git_info()
-    if rice["error"] or rice["blocked"] or not upstream or not rice["available"]:
-        return False, rice["message"] or "Обновление райса сейчас невозможно"
-    # git_info already verified a clean, behind-only repository. ff-only cannot overwrite local commits.
-    result = git("merge", "--ff-only", upstream)
+    stash_ref = None
+    if worktree_dirty():
+        stash_ref, stash_error = stash_local_changes()
+        if stash_error:
+            return False, stash_error
+
+    ok = False
+    message = "Обновление райса сейчас невозможно"
+    try:
+        rice, upstream = git_info()
+        if rice["error"] or rice["blocked"] or not upstream or not rice["available"]:
+            message = rice["message"] or "Обновление райса сейчас невозможно"
+        else:
+            # git_info verified a clean, behind-only repository. ff-only cannot overwrite local commits.
+            result = git("merge", "--ff-only", upstream)
+            if result.returncode != 0:
+                message = "Обновление райса не выполнено: " + (output(result) or "fast-forward невозможен")
+            else:
+                ok = True
+                message = "Райс обновлён"
+    finally:
+        if stash_ref:
+            restored, restore_error = restore_stash(stash_ref)
+            if restore_error:
+                if not restored:
+                    ok = False
+                message = (message + "; " + restore_error) if message else restore_error
+
+    return ok, message
+
+
+def worktree_dirty() -> bool:
+    result = git("status", "--porcelain", "--untracked-files=all")
     if result.returncode != 0:
-        return False, "Обновление райса не выполнено: " + (output(result) or "fast-forward невозможен")
-    return True, "Райс обновлён"
+        raise RuntimeError("Не удалось проверить локальные изменения")
+    return bool(result.stdout.strip())
+
+
+def stash_local_changes() -> tuple[str | None, str | None]:
+    marker = f"myfirstrice-auto-update-{os.getpid()}-{int(time.time())}"
+    result = git("stash", "push", "--include-untracked", "--message", marker)
+    if result.returncode != 0:
+        return None, "Не удалось временно сохранить локальные изменения: " + (output(result) or "ошибка Git")
+
+    listed = git("stash", "list", "--format=%gd%x09%gs")
+    for line in listed.stdout.splitlines():
+        reference, _, description = line.partition("\t")
+        if marker in description:
+            return reference, None
+    return None, "Git сохранил локальные изменения, но их не удалось найти в stash"
+
+
+def restore_stash(reference: str) -> tuple[bool, str]:
+    result = git("stash", "apply", "--index", reference)
+    if result.returncode != 0:
+        return False, "Локальные изменения не удалось вернуть без конфликта. Они сохранены в Git stash"
+    dropped = git("stash", "drop", reference)
+    if dropped.returncode != 0:
+        return True, "Локальные изменения возвращены; временный stash нужно удалить вручную"
+    return True, ""
 
 
 UPDATE_LOGO = (
