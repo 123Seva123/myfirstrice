@@ -132,11 +132,23 @@ Rectangle {
                         implicitWidth: Math.max(180, Math.min(340, col.implicitWidth + 12))
                         implicitHeight: col.implicitHeight + 12
                         radius: Settings.r(12)
-                        color: Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g,
+                        color: Settings.glass ? "transparent" : Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g,
                                        Colors.surfaceContainer.b, Settings.menuAlpha(0.97))
-                        border.width: 1
+                        border.width: Settings.glass ? 0 : 1
                         border.color: Qt.rgba(Colors.primary.r, Colors.primary.g, Colors.primary.b, 0.35)
 
+                        Loader {
+                            anchors.fill: parent
+                            active: Settings.glass
+                            sourceComponent: GlassSurface {
+                                origin: Qt.point(card.x, card.y)
+                                screenSize: Qt.size(card.parent.width, card.parent.height)
+                                topLeftRadius: card.radius
+                                topRightRadius: card.radius
+                                bottomRightRadius: card.radius
+                                bottomLeftRadius: card.radius
+                            }
+                        }
                         GlassRim { radius: card.radius }
 
                         // Клик по самой карточке (поля, разделители) меню не закрывает
