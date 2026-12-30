@@ -51,6 +51,7 @@ Scope {
         { id: "defaults", title: "Defaults", subtitle: "Приложения по умолчанию" },
         { id: "style",    title: "Style",    subtitle: "Цвета, шрифт, бар и обои" },
         { id: "displays", title: "Displays", subtitle: "Мониторы: расположение и режим" },
+        { id: "updates",   title: "Автообновление", subtitle: "Райс и пакеты системы" },
         { id: "system",   title: "System",   subtitle: "Сон, гибернация, перезагрузка, выключение" }
     ]
 
@@ -382,6 +383,7 @@ Scope {
                                        : root.activeTab === "apps" ? appsTab
                                        : root.activeTab === "hyprland" ? hyprlandTab
                                        : root.activeTab === "displays" ? displaysTab
+                                       : root.activeTab === "updates" ? updatesTab
                                        : root.activeTab === "control/network" ? networkTab
                                        : root.activeTab === "control/bluetooth" ? bluetoothPage
                                        : root.activeTab === "control/sound" ? soundTab
@@ -488,6 +490,11 @@ Scope {
                         function onCloseBlocked() { if (win.isFocused) displays.nudge() }
                     }
                 }
+            }
+
+            Component {
+                id: updatesTab
+                UpdateTab {}
             }
 
             Component {

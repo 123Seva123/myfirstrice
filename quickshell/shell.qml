@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import QtQuick
 
 ShellRoot {
+    UpdateDaemon {}
     Panel { id: mainPanel }
 
     // Режим редактирования бара: экран с обоями поверх окон и панель убранных модулей

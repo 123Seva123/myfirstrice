@@ -46,6 +46,7 @@ swappy                      # рисование на скриншотах
 libnotify                   # notify-send для скриншотов
 
 # Остальное, что использует оболочка
+python
 bluez                       # Bluetooth: вкладка и значок
 bluez-utils                 # bluetoothctl
 playerctl                   # клавиши плеера
