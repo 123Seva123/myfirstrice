@@ -89,3 +89,13 @@ for _, class in ipairs(opaque_apps()) do
         no_blur = true,
     })
 end
+
+-- Матовое стекло меню бара: Hyprland размывает то, что за карточкой. ignore_alpha выше затемнения фона (0.3),
+-- поэтому размывается только сама карточка, а не весь экран. Сила размытия берётся из настроек окон (look.lua)
+hl.layer_rule({
+    name  = "rice-menu-glass",
+    match = { namespace = "^rice-menu$" },
+
+    blur         = true,
+    ignore_alpha = 0.55,
+})

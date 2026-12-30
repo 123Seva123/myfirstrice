@@ -44,6 +44,9 @@ Singleton {
 
     // Стекло на баре; стиль «рамка» рисуется своим шейдером, там его нет
     readonly property bool glass: barGlass && !blob
+    // Непрозрачность фона меню: у стекла сквозь него видны размытые окна. Должна оставаться выше ignore_alpha
+    // из правила слоя rice-menu (conf/rules.lua), иначе Hyprland перестанет размывать
+    function menuAlpha(normal) { return glass ? 0.6 + glassDim * 0.003 : normal }
     // Текущие обои (их путь пишет matugen/wallpaper-sync.sh): стекло преломляет их копию
     readonly property string wallpaperPath: wallpaperCache.text().trim()
     FileView {

@@ -109,6 +109,7 @@ Rectangle {
                     color: "transparent"
                     exclusionMode: ExclusionMode.Ignore
                     WlrLayershell.layer: WlrLayer.Overlay
+                    WlrLayershell.namespace: "rice-menu"
                     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
                     MouseArea {
@@ -132,9 +133,11 @@ Rectangle {
                         implicitHeight: col.implicitHeight + 12
                         radius: Settings.r(12)
                         color: Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g,
-                                       Colors.surfaceContainer.b, 0.97)
+                                       Colors.surfaceContainer.b, Settings.menuAlpha(0.97))
                         border.width: 1
                         border.color: Qt.rgba(Colors.primary.r, Colors.primary.g, Colors.primary.b, 0.35)
+
+                        GlassRim { radius: card.radius }
 
                         // Клик по самой карточке (поля, разделители) меню не закрывает
                         MouseArea { anchors.fill: parent }

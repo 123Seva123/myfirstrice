@@ -102,14 +102,14 @@ Rectangle {
     radius: fade ? Settings.r(24)
           : useBlob ? 0 : Math.max(0, mix(Settings.barRounded ? pillThickness / 2 : 0, Settings.r(24), clamp01(progress)))
 
-    readonly property color pillColor: Colors[Settings.barColor] ?? Colors.primaryContainer
+    readonly property color pillColor: Settings.barBg
     readonly property real colorMix: clamp01(progress)
-    color: fade ? Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g, Colors.surfaceContainer.b, 0.92)
+    color: fade ? Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g, Colors.surfaceContainer.b, Settings.menuAlpha(0.92))
          : useBlob ? "transparent"
          : Qt.rgba(mix(pillColor.r, Colors.surfaceContainer.r, colorMix),
                    mix(pillColor.g, Colors.surfaceContainer.g, colorMix),
                    mix(pillColor.b, Colors.surfaceContainer.b, colorMix),
-                   mix(1, 0.95, colorMix))
+                   mix(Settings.menuAlpha(1), Settings.menuAlpha(0.95), colorMix))
     border.width: useBlob ? 0 : 1
     border.color: Qt.rgba(Colors.primary.r, Colors.primary.g, Colors.primary.b, 0.35)
     // Только в самом начале и конце: чтобы «таблетка» не появлялась и не пропадала рывком
@@ -142,6 +142,8 @@ Rectangle {
             NumberAnimation { property: "progress"; duration: 220; easing.type: Easing.InOutCubic }
         }
     ]
+
+    GlassRim { radius: card.radius }
 
     // Клики по карточке не должны закрывать меню
     MouseArea { anchors.fill: parent }
