@@ -142,7 +142,7 @@ Flickable {
                 Layout.fillWidth: true
                 label: "Обновить райс"
                 accent: tab.riceAvailable()
-                enabled: !tab.busy && tab.riceAvailable() && !Boolean(tab.report.rice?.blocked)
+                enabled: !tab.busy && tab.riceAvailable()
                 onClicked: tab.updateRice()
             }
         }
