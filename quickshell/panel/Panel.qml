@@ -293,6 +293,7 @@ Scope {
                 centered: !Settings.blob || fullscreenActive
                 blob: Settings.blob
                 externalProgress: root.progress
+                opaqueSurface: true
                 openWidth: root.cardWidth
                 openHeight: Settings.blob ? root.shownHeight : root.cardHeight
 
@@ -310,14 +311,6 @@ Scope {
                         win.focusNext(false)
                         event.accepted = true
                     }
-                }
-
-                // На странице обновлений длинные пояснения должны читаться и поверх светлых обоев со стеклом.
-                Rectangle {
-                    anchors.fill: parent
-                    visible: root.activeTab === "updates"
-                    radius: card.radius
-                    color: Qt.alpha(Colors.surfaceContainer, 1)
                 }
 
                 ColumnLayout {
