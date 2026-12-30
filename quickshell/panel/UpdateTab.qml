@@ -7,6 +7,7 @@ import ".."
 
 Flickable {
     id: tab
+    signal closeRequested()
     ScrollBar.vertical: ThinScrollBar {}
     acceptedButtons: Qt.NoButton
     clip: true
@@ -83,7 +84,8 @@ Flickable {
 
     function updateSystem() {
         status = "Открыл обновление системы в терминале"
-        Quickshell.execDetached([tab.scripts + "/run-in-terminal.sh", "python3", tab.scripts + "/updates.py", "system"])
+        Quickshell.execDetached([tab.scripts + "/run-in-terminal.sh", "--updates", "python3", tab.scripts + "/updates.py", "system"])
+        closeRequested()
     }
 
     function riceAvailable() { return Number(report.rice?.available ?? 0) > 0 }

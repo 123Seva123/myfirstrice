@@ -8,6 +8,7 @@ to be launched in the user's terminal so pacman can ask its normal questions.
 from __future__ import annotations
 
 import argparse
+import curses
 import json
 import os
 import shutil
@@ -223,14 +224,94 @@ def update_rice() -> tuple[bool, str]:
     return True, "Райс обновлён"
 
 
-def system_update() -> int:
-    if not sys.stdin.isatty():
+UPDATE_LOGO = (
+    r" ____  ___ ____ _____ ",
+    r"|  _ \|_ _/ ___| ____|",
+    r"| |_) || | |   |  _|  ",
+    r"|  _ < | | |___| |___ ",
+    r"|_| \_\___\____|_____|",
+)
+
+
+def update_menu(screen) -> bool:
+    screen.keypad(True)
+    try:
+        curses.curs_set(0)
+    except curses.error:
+        pass
+    accent = curses.A_BOLD
+    if curses.has_colors():
+        curses.start_color()
+        try:
+            curses.use_default_colors()
+            background = -1
+        except curses.error:
+            background = curses.COLOR_BLACK
+        curses.init_pair(1, curses.COLOR_CYAN, background)
+        accent |= curses.color_pair(1)
+    selected = 1
+    while True:
+        screen.erase()
+        height, width = screen.getmaxyx()
+
+        def line(row: int, text: str, style: int = 0) -> None:
+            if not 0 <= row < height or width < 2:
+                return
+            visible = text[:width - 1]
+            column = max(0, (width - len(visible)) // 2)
+            try:
+                screen.addstr(row, column, visible, style)
+            except curses.error:
+                pass
+
+        if height < 12 or width < 28:
+            line(0, "Увеличь окно терминала", accent)
+            line(2, "Esc — отменить")
+        else:
+            logo = UPDATE_LOGO if height >= 17 else ()
+            top = max(0, (height - (len(logo) + 12)) // 2)
+            for offset, text in enumerate(logo):
+                line(top + offset, text, accent)
+            row = top + len(logo)
+            line(row + 1, "VGST54OS / SYSTEM UPDATE", accent)
+            line(row + 3, "Обновить системные пакеты?", curses.A_BOLD)
+            line(row + 4, "Официальные репозитории + AUR", curses.A_DIM)
+            for index, label in enumerate(("Да, обновить", "Нет, выйти")):
+                active = index == selected
+                line(row + 6 + index, ("> " if active else "  ") + label + "  ",
+                     (accent | curses.A_REVERSE) if active else curses.A_NORMAL)
+            line(row + 9, "↑/↓ — выбор   Enter — подтвердить", curses.A_DIM)
+            line(row + 10, "Esc — отмена", curses.A_DIM)
+        screen.refresh()
+        key = screen.getch()
+        if key in (27, 3, ord("q"), ord("Q")):
+            return False
+        if height < 12 or width < 28:
+            continue
+        if key in (curses.KEY_UP, curses.KEY_DOWN, curses.KEY_LEFT, curses.KEY_RIGHT, 9):
+            selected = 1 - selected
+        elif key in (10, 13, curses.KEY_ENTER):
+            return selected == 0
+
+
+def confirm_system_update() -> bool:
+    try:
+        return curses.wrapper(update_menu)
+    except KeyboardInterrupt:
+        return False
+
+
+def system_update() -> int | None:
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
         print("Открой обновление системы в терминале.", file=sys.stderr)
         return 2
-    print("Будет запущен обычный менеджер пакетов. Продолжить? [y/N] ", end="", flush=True)
-    if input().strip().lower() not in {"y", "yes", "д", "да"}:
-        print("Отменено.")
-        return 0
+    try:
+        confirmed = confirm_system_update()
+    except curses.error:
+        print("Не удалось открыть меню обновления. Проверь настройки TERM.", file=sys.stderr)
+        return 1
+    if not confirmed:
+        return None
     helper = shutil.which("yay") or shutil.which("paru")
     command = [helper, "-Syu"] if helper else (["sudo", "pacman", "-Syu"] if shutil.which("sudo") else ["pacman", "-Syu"])
     try:
@@ -256,6 +337,8 @@ def main(argv: list[str] | None = None) -> int:
         try:
             with with_lock():
                 code = system_update()
+                if code is None:
+                    return 0
                 if code == 0:
                     try:
                         write_cache(check())
