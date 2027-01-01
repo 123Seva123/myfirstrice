@@ -60,6 +60,7 @@ Scope {
         { id: "defaults", title: "Defaults", navTitle: "По умолчанию", subtitle: "Приложения по умолчанию" },
         { id: "style",    title: "Style",    navTitle: "Оформление", subtitle: "Цвета, шрифт, бар и обои" },
         { id: "displays", title: "Displays", navTitle: "Дисплеи", subtitle: "Мониторы: расположение и режим" },
+        { id: "tools",    title: "Инструменты", navTitle: "Инструменты", subtitle: "Запись экрана и утилиты" },
         { id: "updates",  title: "Автообновление", navTitle: "Обновления", subtitle: "Райс и пакеты системы" },
         { id: "system",   title: "System",   navTitle: "Питание", subtitle: "Сон, гибернация, перезагрузка, выключение" }
     ]
@@ -96,6 +97,9 @@ Scope {
             { id: "style/shape",  title: "Форма",          subtitle: "Скругление панели, меню и уведомлений" },
             { id: "style/animations", title: "Анимации столов", subtitle: "Переключение рабочих столов" },
             { id: "style/wallpaper", title: "Обои",         subtitle: "Картинка рабочего стола и палитра" }
+        ],
+        "tools": [
+            { id: "tools/recording", title: "Запись экрана", subtitle: "CPU, GPU, папка записей и управление" }
         ],
         "system": [
             { id: "system/suspend",   title: "Сон",         subtitle: "Спящий режим",                    action: "suspend" },
@@ -507,6 +511,7 @@ Scope {
                                                        : root.activeTab === "apps" ? appsTab
                                                        : root.activeTab === "hyprland" ? hyprlandTab
                                                        : root.activeTab === "displays" ? displaysTab
+                                                       : root.activeTab === "tools/recording" ? screenRecordingTab
                                                        : root.activeTab === "updates" ? updatesTab
                                                        : root.activeTab === "control/network" ? networkTab
                                                        : root.activeTab === "control/bluetooth" ? bluetoothPage
@@ -653,6 +658,14 @@ Scope {
                         target: root
                         function onCloseBlocked() { if (win.isFocused) displays.nudge() }
                     }
+                }
+            }
+
+            Component {
+                id: screenRecordingTab
+                ScreenRecordingTab {
+                    active: root.shown && win.isFocused && root.activeTab === "tools/recording"
+                    onCloseRequested: root.shown = false
                 }
             }
 
